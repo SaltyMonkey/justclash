@@ -70,7 +70,7 @@ method: a later regeneration replaces it.
 
 ## Persistent Data
 
-**Setup: Service → Storage** controls persistent downloaded rules and Mihomo
+**Setup → Service → Storage** controls persistent downloaded rules and Mihomo
 cache/profile data separately. These switches do not make generated YAML the
 authoritative configuration. Enable persistence only when surviving reboot is
 worth the storage use and flash writes.

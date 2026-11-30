@@ -2,14 +2,14 @@
 
 [Documentation](../README.md)
 
-Use **Services → JustClash → Setup: DNS** to configure Mihomo DNS. For the first
+Use **Services → JustClash → Setup → DNS** to configure Mihomo DNS. For the first
 setup, keep the shipped upstreams and real-IP exceptions. DNS and interception
 must agree: a client receiving a synthetic Fake-IP address needs a traffic path
 through Mihomo.
 
 ## Set Up the DNS Path
 
-Under **Setup: Service → Traffic rules**, **Change DNS settings at startup** lets
+Under **Setup → Service → Traffic rules**, **Change DNS settings at startup** lets
 JustClash set the local Mihomo DNS listener as the first dnsmasq instance's
 default upstream. This switch is separate from **Create nftables**. Keep both
 enabled for the normal transparent setup, and configure client DHCP to advertise
@@ -50,7 +50,7 @@ Bootstrap resolvers must be usable before hostname-based upstreams are resolved;
 use a supported address-based configuration. Avoid a circular dependency between
 resolving an outbound server and reaching DNS through that same outbound.
 
-**Respect routing rules** is off by default under **Setup: DNS → Basic**.
+**Respect routing rules** is off by default under **Setup → DNS → Basic**.
 Turn it on to make Mihomo use your routing rules to reach upstream DNS servers.
 Set **Proxy nameservers** so Mihomo can resolve proxy server hostnames before
 connecting to them.
@@ -88,13 +88,12 @@ ordinary application/CDN addresses just to shorten the DNS configuration.
 
 JustClash generates rule-based Fake-IP filtering in this order:
 
-1. **Force real IP rules** and **Force real IP geosites**.
-2. Domain matches from enabled routing groups and individual outbounds.
+1. **Force real IP rules**.
+2. Domain matches from Direct rules, routing groups, and individual outbounds.
 3. A final real-IP fallback for unmatched names.
 
 Consequently, real-IP exceptions take precedence over generated Fake-IP matches.
-Enter one domain suffix or wildcard per line in **Force real IP rules** and one
-category per line in **Force real IP geosites**.
+Enter one domain suffix or wildcard per line in **Force real IP rules**.
 
 A real-IP exception changes the DNS answer. The resulting connection goes
 through Mihomo if a manual address or source rule or an active text IP-CIDR
@@ -107,7 +106,7 @@ the router and its clients.
 
 ## Sniffer Exceptions Are Separate
 
-**Setup: Proxy** contains sniffer settings. A sniffer exception controls protocol
+**Setup → Proxy** contains sniffer settings. A sniffer exception controls protocol
 inspection of an already intercepted connection. It neither forces a real DNS
 answer nor creates a firewall bypass. Copying DNS exceptions into the sniffer
 list is not automatically required.

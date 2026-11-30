@@ -21,13 +21,14 @@ keep your settings. For a first installation, review
 
 ### Online Installer
 
-Connect to your router over SSH, then download and run the installer:
+Connect to your router over SSH and run the installer in a shell that supports
+process substitution (`<()`).
 
-```sh
-wget -qO /tmp/justclash-install.sh 'https://raw.githubusercontent.com/saltymonkey/justclash/refs/heads/main/service.sh' && sh /tmp/justclash-install.sh
+```bash
+sh <(wget -qO- 'https://raw.githubusercontent.com/saltymonkey/justclash/refs/heads/main/service.sh')
 ```
 
-Choose **Install JustClash package** and follow the prompts. The installer
+Choose **Install or update JustClash** and follow the prompts. The installer
 detects your package manager, installs JustClash and its LuCI pages, and downloads
 the stable slim Mihomo core for your router. When it finishes, refresh LuCI and
 open **Services → JustClash**.
@@ -49,7 +50,7 @@ or run `justclash.sh resources core update` over SSH.
 ## 2. Set Up Traffic and DNS
 
 First, tell JustClash where to find the device you'll test from. Open
-**Setup: Service → Traffic rules** and use these settings:
+**Setup → Service → Traffic rules** and use these settings:
 
 | Setting | Value for this first test |
 | --- | --- |
@@ -61,7 +62,7 @@ First, tell JustClash where to find the device you'll test from. Open
 interfaces and the router. See [Traffic Interception](concepts/routing.md) for
 what gets sent to Mihomo.
 
-Under **Setup: DNS**, keep the supplied defaults for now. Your test device needs
+Under **Setup → DNS**, keep the supplied defaults for now. Your test device needs
 to use the router for DNS so JustClash can recognize the website you choose.
 Temporarily turn off browser secure DNS or system private DNS while testing.
 
@@ -71,7 +72,7 @@ adding your connection and website rule.
 ## 3. Add an Outbound
 
 An **outbound** is the connection JustClash sends your chosen traffic through.
-You'll find these connections under **Setup: Routing → Proxies**.
+You'll find these connections under **Setup → Routing → Proxies**.
 
 If you have a single connection link, add a row:
 
@@ -90,7 +91,7 @@ or [Multi-WAN](guides/multiwan.md) for those setups.
 
 If your provider gave you a subscription, use this path for step 3:
 
-1. Under **Setup: Routing → Proxy providers**, add an enabled row named
+1. Under **Setup → Routing → Proxy providers**, add an enabled row named
    `First_Provider`.
 2. Paste the subscription link into **Subscription URL**.
 3. Keep **Get subscription with** set to `DIRECT` if you can download the

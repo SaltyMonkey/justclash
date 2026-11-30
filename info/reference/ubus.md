@@ -24,6 +24,7 @@ The verbose form shows the accepted request fields and their types.
 | --- | --- | --- | --- |
 | `status` | `{}` | Read | Return service running state and boot enablement |
 | `versions` | `{}` | Read | Return the installed package and core versions |
+| `core_check` | `{}` | Read | Check the configured source and report the installed and available Mihomo versions |
 | `check` | `{}` | Read | Generate the safe, redacted diagnostic summary |
 | `config_show` | `{ "target": "service" }` | Read | Return the JustClash UCI configuration with credential fields redacted |
 | `logs` | `{ "lines": 40 }` | Read | Return recent JustClash entries from the OpenWrt system log |
@@ -51,6 +52,15 @@ Read package and core versions:
 ```sh
 ubus call justclash-core versions
 ```
+
+Check the installed and available Mihomo versions:
+
+```sh
+ubus call justclash-core core_check
+```
+
+`core_check` uses `justclash.sh resources core check`. It fetches release
+metadata without downloading an archive.
 
 Generate the safe diagnostic summary:
 
@@ -126,7 +136,17 @@ from periodic state polling.
 Use `versions` to read `package_version` and `core_version`; `status` reports
 service state only.
 
-All remaining methods return the application result in this form:
+On success, `core_check` returns:
+
+```json
+{
+  "code": 0,
+  "installed_version": "INSTALLED_VERSION",
+  "available_version": "AVAILABLE_VERSION"
+}
+```
+
+Failed core checks and the remaining methods return the application result in this form:
 
 ```json
 {

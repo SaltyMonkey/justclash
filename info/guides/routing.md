@@ -2,7 +2,7 @@
 
 [Documentation](../README.md)
 
-Use **Services → JustClash → Setup: Routing** to define connection paths and the
+Use **Services → JustClash → Setup → Routing** to define connection paths and the
 traffic assigned to them. If this is your first installation, complete
 [Getting started](../getting-started.md) first.
 
@@ -221,9 +221,17 @@ IP rules.
 Assign a rule to either the group or its individual outbound for the same task.
 Duplicating it in both places makes the result depend on rule order.
 
-Adding a custom list source is a separate task under **Setup: Rulesets**; see
+Adding a custom list source is a separate task under **Setup → Rulesets**; see
 [Custom rulesets](rulesets.md). Assign matching rules or select an outbound or
 group as an inbound route to send traffic through it.
+
+### Direct Rules
+
+Use **Routing → Direct overrides** to send selected traffic through Mihomo's
+built-in `DIRECT` action. Enable the section, then choose **Rulesets**,
+enter domain suffixes and destination CIDRs under **Manual rules**,
+or select categories under **Geodata rules** when Geodata is enabled.
+**Download through** selects the outbound for fetching the rule lists.
 
 ### Inbound Rules and Direct Fallback
 
@@ -231,14 +239,15 @@ group as an inbound route to send traffic through it.
 directly. To bring additional real-address connections into Mihomo, configure a
 source or destination match or an active text IP-CIDR list.
 
-Each row under **Setup: Inbounds** controls its explicit HTTP/SOCKS clients separately. `BY RULES`
+Each row under **Setup → Inbounds** controls its explicit HTTP/SOCKS clients separately. `BY RULES`
 continues through normal routing; a fixed outbound takes precedence over those
 rules. See [Inbound routing](inbounds.md#routing-policy).
 
 Routing rules are generated in this order: core traffic blocking, fixed inbound
-routes, address blocking, groups, individual outbounds, and `MATCH,DIRECT`. Domain blocking is
-implemented through DNS. Within groups and outbounds, section order matters when
-matches overlap; put the intended earlier match first within its section type.
+routes, address blocking, Direct rules, groups, individual outbounds, and
+`MATCH,DIRECT`. Domain blocking uses DNS. Within groups and outbounds, section
+order matters when matches overlap; put the intended earlier match first within
+its section type.
 
 ## Change or Remove Entries
 

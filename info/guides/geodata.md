@@ -23,7 +23,7 @@ Use selected rulesets on constrained routers. Use Geodata when policy already de
 
 ## Enable Geodata
 
-LuCI: **Services → JustClash → Setup: Proxy → GeoData settings**.
+LuCI: **Services → JustClash → Setup → Proxy → GeoData settings**.
 
 ```sh
 uci set justclash.proxy.geodata_mode='1'
@@ -37,7 +37,7 @@ Record baseline memory usage before enabling the databases, then compare it unde
 
 ## Configure Database Sources
 
-LuCI: **Services → JustClash → Setup: Service → External resources**.
+LuCI: **Services → JustClash → Setup → Service → External resources**.
 
 UCI fields:
 
@@ -81,13 +81,6 @@ Geosite can classify intercepted Fake-IP domain traffic. For raw-address
 connections, use an active `ipcidr/text` ruleset to capture the relevant ranges
 before Mihomo evaluates GeoIP. See
 [Partial Interception](../concepts/routing.md#partial-interception).
-
-## Fake-IP Filters
-
-`fake_ip_exclude_geosites` returns real addresses for selected Geosite categories.
-
-Check the [DNS and traffic path requirements](../concepts/routing.md#dns-and-fake-ip)
-before excluding a category that should still follow outbound rules.
 
 ## Resource and Storage Checklist
 

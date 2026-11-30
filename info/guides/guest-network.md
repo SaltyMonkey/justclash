@@ -23,7 +23,7 @@ Use the OpenWrt device/bridge name in JustClash, not the firewall-zone label.
 
 Use this when guests should receive the same routing and block policy as the main LAN.
 
-1. Open **Services → JustClash → Setup: Service → Traffic rules**.
+1. Open **Services → JustClash → Setup → Service → Traffic rules**.
 2. Add the guest bridge to **Client traffic interfaces**.
 3. Keep **Change DNS settings at startup** enabled.
 4. Configure guest DHCP to advertise the router as DNS.
@@ -61,7 +61,7 @@ Use this when guest traffic remains direct but DNS needs a separate filtering or
 
 1. Run a separate DNS resolver on the router and allow TCP and UDP to its port
    from the guest firewall zone.
-2. Under **Setup: Service → Traffic rules**, enable **Create nftables** and set
+2. Under **Setup → Service → Traffic rules**, enable **Create nftables** and set
    **Bypassed DNS redirect port** to the resolver's port.
 3. Select the guest bridge under **Additional DNS redirect interfaces**. Keep it
    outside **Client traffic interfaces** so guest connections use direct routing.

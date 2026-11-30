@@ -47,6 +47,7 @@ so correct or remove an invalid section rather than only disabling it.
 | `proxy_provider` | Zero or more named or anonymous sections | Remote provider definitions |
 | `proxy_group` | Zero or more named or anonymous sections | Selection, failover, latency, and balancing groups |
 | `block_rules block_rules` | One named section | Domain/address blocking and blocklist providers |
+| `direct_rules direct_rules` | One named section | Rules that select Mihomo's built-in `DIRECT` action |
 
 LuCI creates dynamic sections with generated UCI IDs. Outbound and group references
 use the user-visible `name`. Inbound listener names use `inbound_<NAME>`.
@@ -140,6 +141,8 @@ the blocking rules are added or removed on the next service start.
 | `mihomo_mem_limit` | Unsigned integer | Required Mihomo memory limit |
 | `mihomo_gogc` | Unsigned integer | Required Go GC target |
 | `mihomo_gomaxprocs` | Unsigned integer | Required Go CPU-thread limit |
+| `mihomo_disable_system_ca` | Boolean | **Setup → Service → Kernel Environment**. Set to `1` to pass `DISABLE_SYSTEM_CA=1` when starting Mihomo. Defaults to `0`. |
+| `mihomo_disable_embed_ca` | Boolean | **Setup → Service → Kernel Environment**. Set to `1` to pass `DISABLE_EMBED_CA=1` when starting Mihomo. Defaults to `0`. |
 
 URL fields may contain private sources. Do not include their values in bug reports.
 
@@ -197,7 +200,6 @@ describes restoration of the managed dnsmasq configuration.
 | `fake_ip_range6` | IPv6 CIDR | IPv6 Fake-IP pool |
 | `fake_ip_ttl` | Unsigned integer | Fake-IP DNS TTL |
 | `fake_ip_exclude_domains` | List | Domain matches receiving real addresses |
-| `fake_ip_exclude_geosites` | List | Geosite matches receiving real addresses |
 
 ### Geodata, Sniffer, and Core NTP
 
@@ -221,7 +223,7 @@ describes restoration of the managed dnsmasq configuration.
 
 Mihomo internal NTP is separate from `settings.ntpd_start`.
 
-Under **Setup: Proxy → NTP settings**, LuCI offers IPv4 server presets including
+Under **Setup → Proxy → NTP settings**, LuCI offers IPv4 server presets including
 Cloudflare. Selecting a preset stores its IP address in `core_ntp_server`; the
 hostname and `(IPv4)` text are display labels. A custom hostname or address can
 still be entered.
@@ -396,7 +398,11 @@ For working failover and balancing examples, see
 ### Load-Balance Strategies
 
 The `strategy` field accepts `consistent-hashing`, `round-robin`,
-`sticky-sessions`, and `least-connections`. LuCI defaults to `consistent-hashing`.
+`sticky-sessions`, `least-connections`, and `time-rotation`. LuCI defaults to
+`consistent-hashing`.
+
+**Least connections (Custom)** and **Time rotation (Custom)** require a core
+build that supports the selected strategy.
 
 With `least-connections`, each new TCP or UDP connection is assigned using the
 members' active and pending connection counts within that group. Repeated members
@@ -423,9 +429,24 @@ bandwidth or latency. It requires a core with the
 
 Generated block actions are `REJECT`.
 
+### `direct_rules`
+
+| Field | Type/default | Purpose |
+| --- | --- | --- |
+| `enabled` | Boolean, `1` | Enable the section |
+| `enabled_list` | List | Routing rulesets, with [optional resolution for IP rulesets](../guides/rulesets.md#dns-resolution-for-ip-rulesets) |
+| `enabled_geosite_list`, `enabled_geoip_list` | Lists | Geosite and GeoIP categories |
+| `proxy` | Outbound name, `DIRECT` | Outbound used to download rulesets |
+| `list_update_interval` | Unsigned integer, `172800` | Ruleset refresh interval in seconds |
+| `size_limit` | Unsigned integer, `0` | Ruleset download limit in bytes. Zero disables the limit. |
+| `additional_domain_direct` | List | Domain suffixes |
+| `additional_destip_direct` | CIDR list | Destination IPv4 or IPv6 prefixes |
+
+These rules run after address blocking and before group and individual outbound rules.
+
 ### Inbounds
 
-Each anonymous `inbound` section defines a row under **Setup: Inbounds**. It creates
+Each anonymous `inbound` section defines a row under **Setup → Inbounds**. It creates
 one wildcard listener with `listen: 0.0.0.0`, independent of
 `settings.tproxy_input_interfaces`. On dual-stack systems this may also accept
 IPv6, including when the JustClash IPv6 setting is disabled. Use firewall rules

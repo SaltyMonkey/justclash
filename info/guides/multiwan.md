@@ -46,7 +46,7 @@ does not create missing routes or add IPv6 connectivity.
 
 ## Direct WAN Outbounds
 
-In **Services → JustClash → Setup: Routing → Proxies**, create two enabled
+In **Services → JustClash → Setup → Routing → Proxies**, create two enabled
 entries:
 
 | Setting | First entry | Second entry |
@@ -134,7 +134,7 @@ you need and is reachable through both paths.
 | `check_url`, `expected_status` | What to request and which HTTP status counts as success |
 | `check_interval` | Seconds between checks |
 | `check_timeout` | Timeout for one check, in milliseconds |
-| `max_failed_times` | Group failure threshold |
+| `max_failed_times` | Connection failure threshold that triggers an extra group health check |
 | `lazy` | Whether periodic checks depend on the group being used |
 | `tolerance` | Delay tolerance for `url-test`, in milliseconds |
 

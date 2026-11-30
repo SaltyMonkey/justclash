@@ -9,7 +9,7 @@ JustClash blocks domains through Mihomo DNS policy and blocks addresses through 
 
 ## Enable Blocking in LuCI
 
-Open **Services → JustClash → Setup: Routing → Block rules**.
+Open **Services → JustClash → Setup → Routing → Block overrides**.
 
 1. Enable the section.
 2. Select the required blocklist IDs.
@@ -18,7 +18,7 @@ Open **Services → JustClash → Setup: Routing → Block rules**.
 5. Add manual domain or IPv4 CIDR entries when needed.
 6. Save & Apply.
 
-Catalog entries are managed under **Setup: Rulesets**. See [User-Defined Rulesets](rulesets.md).
+Catalog entries are managed under **Setup → Rulesets**. See [User-Defined Rulesets](rulesets.md).
 
 ## Minimal UCI Configuration
 
@@ -95,6 +95,7 @@ GeoIP/MRS data does not create kernel interception sets. See
 
 Block rules are emitted before:
 
+- Direct rules;
 - outbound-group routing rules;
 - individual outbound rules;
 - `MATCH,DIRECT`.

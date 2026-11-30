@@ -39,7 +39,7 @@ reported field or restore a known backup.
 
 ## Wait for WAN
 
-LuCI: **Services → JustClash → Setup: Service → Startup**.
+LuCI: **Services → JustClash → Setup → Service → Startup**.
 
 ```sh
 uci set justclash.settings.wait_for_wan='1'

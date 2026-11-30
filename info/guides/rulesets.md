@@ -18,7 +18,7 @@ Creating the catalog entry alone does not download or apply it.
 
 ## Add an Entry in LuCI
 
-Open **Services → JustClash → Setup: Rulesets**.
+Open **Services → JustClash → Setup → Rulesets**.
 
 1. Select the routing or blocking catalog.
 2. Add a row.
@@ -27,7 +27,7 @@ Open **Services → JustClash → Setup: Rulesets**.
 5. Enter a remote HTTPS URL or absolute local path.
 6. Add authorization only when the source requires it.
 7. Use **Save** to write the catalog files.
-8. Open **Setup: Routing** and reference the ID.
+8. Open **Setup → Routing** and reference the ID.
 9. Use **Save & Apply** there to apply the routing configuration.
 
 The Rulesets page saves files without reloading the service. Empty user catalogs
@@ -109,7 +109,7 @@ The reference uses the catalog ID, not its display name.
 
 ### DNS Resolution for IP Rulesets
 
-Under **Setup: Routing → Rulesets**, each IP CIDR ruleset has two choices:
+Under **Setup → Routing → Rulesets**, each IP CIDR ruleset has two choices:
 
 - **(no-resolve)** keeps the existing behavior: the rule checks a known destination
   address without initiating a DNS lookup.

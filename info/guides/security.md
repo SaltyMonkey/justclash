@@ -54,7 +54,7 @@ source-network allowlist. Restrict allowed clients through the firewall.
 Built-in TProxy listeners serve transparent interception and bind to loopback.
 They use the interception rules to select client traffic and do not use
 HTTP/SOCKS inbound accounts. They are separate from the explicit proxy listeners
-created under **Setup: Inbounds**.
+created under **Setup → Inbounds**.
 
 ## External Resources and HTTPS
 
@@ -107,7 +107,7 @@ An existing non-default password is preserved during a normal package upgrade.
 Running `config reset` generates a new API password and restores the default
 configuration, which has no inbounds.
 
-The generated password is not printed during installation. To use an external dashboard or another API client, set a password that the client can store securely under **Services → JustClash → Setup: Proxy → Controller/API settings**.
+The generated password is not printed during installation. To use an external dashboard or another API client, set a password that the client can store securely under **Services → JustClash → Setup → Proxy → Controller/API settings**.
 
 ### Rotate the Password from SSH
 
@@ -165,7 +165,7 @@ family. Review access again when adding an interface or changing firewall zones.
 ### Credentials and Proxy Access
 
 Configure each listener and its optional **Authentication** entries under
-**Setup: Inbounds**. An empty list allows connections without credentials and
+**Setup → Inbounds**. An empty list allows connections without credentials and
 produces a warning when JustClash generates the configuration. An invalid UCI
 entry causes JustClash to skip that listener and log a warning. Local applications
 also need credentials when accounts are configured for the listener.
@@ -189,8 +189,8 @@ routing choices, and client configuration.
 
 JustClash can set a global User-Agent for downloads and a separate override for each proxy provider:
 
-- **Setup: Proxy → Basic settings → User-Agent for downloads** controls `global_ua` for external downloads such as subscriptions and rule lists. Missing or empty values default to `__mihomo__`.
-- **Setup: Routing → Proxy providers → Security → User agent header** controls `header_user_agent` for one provider. Missing or empty values use the Mihomo preset (`Mihomo/<core-version>`).
+- **Setup → Proxy → Basic settings → User-Agent for downloads** controls `global_ua` for external downloads such as subscriptions and rule lists. Missing or empty values default to `__mihomo__`.
+- **Setup → Routing → Proxy providers → Security → User agent header** controls `header_user_agent` for one provider. Missing or empty values use the Mihomo preset (`Mihomo/<core-version>`).
 
 The fields accept a literal User-Agent or one of these special values:
 

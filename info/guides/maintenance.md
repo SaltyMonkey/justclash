@@ -9,7 +9,7 @@ JustClash packages, the Mihomo core, and downloaded service data have separate l
 | Component | Typical update path | Persistent state affected |
 | --- | --- | --- |
 | `justclash` and LuCI packages | Online installer or local APK/IPK files | Package migrations may update the UCI schema |
-| Mihomo core | Installer `--update-core` or `justclash.sh resources core update` | Replaces the CPU-specific runtime binary |
+| Mihomo core | Installer `core update` or `justclash.sh resources core update` | Replaces the CPU-specific runtime binary |
 | Rulesets and service data | LuCI actions, schedules, or `resources data update` | Refreshes downloaded catalogs; generated YAML is rebuilt on the next start or reload |
 | User configuration | LuCI or UCI | Stored under `/etc/config/justclash` and selected files under `/etc/justclash/` |
 
@@ -43,7 +43,7 @@ There is no fallback to early removal when temporary space is insufficient. Ther
 
 ## Switching the Web Dashboard
 
-Open **Services → JustClash → Setup: Proxy → Controller/API settings** to select
+Open **Services → JustClash → Setup → Proxy → Controller/API settings** to select
 MetaCubeXD, Zashboard, or YACD-meta. All three use `/etc/justclash/dashboard`.
 Mihomo skips automatic dashboard downloads when that directory already contains
 files, even if the selected panel or its download URL has changed.
@@ -146,39 +146,57 @@ Repeat the check for the base package, LuCI application, and optional translatio
 
 ## Update with the Online Installer
 
-Run the command for the required task. These examples require a shell with
-process substitution support; see [Quick Start](../getting-started.md#online-installer)
-for the file-based alternative. With that alternative, append the same options
-to `sh /tmp/justclash-install.sh` after a successful download.
+Run the command for your task in a shell that supports process substitution (`<()`).
+For the interactive menu, use the command in [Quick Start](../getting-started.md#online-installer).
 
-```sh
-# Install or update to the latest release without prompts
-sh <(wget -qO- 'https://raw.githubusercontent.com/saltymonkey/justclash/refs/heads/main/service.sh') --automated
+```bash
+justclash_installer_url='https://raw.githubusercontent.com/saltymonkey/justclash/refs/heads/main/service.sh'
 
-# Install a specific package release
-sh <(wget -qO- 'https://raw.githubusercontent.com/saltymonkey/justclash/refs/heads/main/service.sh') --automated --custom_version 0.98.0_rc1
-
-# Download or update only the Mihomo core
-sh <(wget -qO- 'https://raw.githubusercontent.com/saltymonkey/justclash/refs/heads/main/service.sh') --update-core
+sh <(wget -qO- "$justclash_installer_url") install --yes
+sh <(wget -qO- "$justclash_installer_url") install --version 0.98.0_rc1 --yes
+sh <(wget -qO- "$justclash_installer_url") core update
+sh <(wget -qO- "$justclash_installer_url") core update --version v1.19.33
+sh <(wget -qO- "$justclash_installer_url") check
+sh <(wget -qO- "$justclash_installer_url") --help
 ```
 
-For interactive use, run without arguments as shown in
-[Quick Start](../getting-started.md#online-installer). Replace `0.98.0_rc1` with the
-required version: `X.Y.Z` or `X.Y.Z_rcN`, optionally with a leading `v`.
-Combine the options below as needed.
+| Option | Short form | Command | Effect |
+| --- | --- | --- | --- |
+| `--version VERSION` | `-v VERSION` | Online `install` | Selects the JustClash and LuCI package release. |
+| `--version VERSION` | `-v VERSION` | `core update` | Selects a Mihomo release, including an older version. |
+| `--yes` | `-y` | `install` | Skips the translation prompt and attempts to remove conflicting packages without asking. |
+| `--skip-space-check` | `-S` | Online `install`, `core update` | Skips the installer free-space check. |
+| `--silent` | `-s` | `install --yes`, `core update`, `check` | Hides stdout and keeps stderr visible. |
+| `--help` | `-h` | Without a command | Shows installer usage. |
 
-| Parameter | Short form | Effect |
-| --- | --- | --- |
-| `--automated` | `--auto`, `-y` | Installs without the translation prompt |
-| `--silent` | `-s` | Hides normal stdout; errors remain visible |
-| `--custom_version VERSION` | — | Selects a specific JustClash package release |
-| `--update-core` | `-u` | Downloads or updates the stable Mihomo core without installing JustClash release packages |
-| `--skip-space-check` | — | Skips the installer free-space check |
-
-`--custom_version` pins the `justclash` and LuCI packages only. The installer still selects the current stable Mihomo core for the detected CPU architecture. It detects APK or OPKG automatically; interactive installation also asks which LuCI translation to install.
-
+`--version` accepts `X.Y.Z` or `X.Y.Z_rcN`, with an optional leading `v` and one
+or two digits for `N`. `install` and `core update` select the latest stable Mihomo
+release by default.
+The installer downloads the selected core when it is missing or its version
+differs from the installed one, including when the selected release is older.
+The installer detects APK or OPKG automatically.
+`check` reports tool, DNS, storage, and package conflicts without removing packages.
+Installer logs show a timestamp and severity level, with colors in a terminal.
+Invalid commands or options exit with status `2`.
 
 ## Update from Local Packages
+
+### Using the installer
+
+Place a copy of `service.sh` and the package files on the router. Pass either
+a package file or a directory containing the packages you want to install.
+
+```sh
+sh service.sh install local /tmp/justclash-packages --yes
+sh service.sh install local /tmp/luci-app-justclash.apk
+```
+
+For a directory, the installer passes all matching `.apk` or `.ipk` files to
+the router's package manager in one call. Use `--yes` (`-y`) to authorize
+removal of detected conflicts without prompts. The package manager resolves the
+dependencies using its own configuration.
+
+### Using APK or OPKG directly
 
 Place only the packages for the router's package manager in one directory and verify them first.
 
@@ -225,7 +243,7 @@ Installing an older package is not a schema rollback. A newer release may have m
 Safe order:
 
 1. stop the service;
-2. install the older package files or select their exact release with `--custom_version`;
+2. install the older package files or select their exact release with `install --version VERSION`;
 3. inspect the current UCI schema before restoring anything;
 4. restore the backup created before the upgrade when the schemas are compatible;
 5. start the service and run redacted diagnostics.
@@ -263,9 +281,14 @@ Use reset to recover from a broken configuration, not as an update or downgrade 
 
 ### Online Installer Menu
 
-Run the interactive command from [Quick Start → Online Installer](../getting-started.md#online-installer), then choose **Uninstall JustClash package**.
+Run the interactive command from [Quick Start → Online Installer](../getting-started.md#online-installer).
 
-The installer removes the JustClash packages and the Mihomo core. Create a backup first; do not rely on package-manager conffile retention as the only copy.
+- **Uninstall JustClash** removes the packages and the Mihomo core.
+- **Cleanup JustClash (keep configuration)** stops and disables the service,
+  removes installed JustClash packages, and deletes remaining JustClash files,
+  including the Mihomo binary, dashboard, and runtime data. It retains
+  `/etc/config/justclash`, `/etc/justclash/user.rulesets.txt`, and
+  `/etc/justclash/user.block.rulesets.txt`.
 
 ### Manual Package Removal
 

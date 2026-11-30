@@ -68,7 +68,7 @@ Both commands must succeed. Do not print or copy private-key contents.
 
 ## Enable Direct API TLS
 
-LuCI: **Services → JustClash → Setup: Proxy → Controller/API settings**.
+LuCI: **Services → JustClash → Setup → Proxy → Controller/API settings**.
 
 ```sh
 uci set justclash.proxy.api_tls='1'

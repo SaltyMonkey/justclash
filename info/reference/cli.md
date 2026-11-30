@@ -39,10 +39,15 @@ justclash.sh <command> [arguments]
 
 | Command | Purpose |
 | --- | --- |
+| `resources core check` | Show the installed Mihomo version and the version available from the configured source |
 | `resources core update` | Resolve the configured source and install a newer compatible Mihomo core |
 | `resources core remove [-y|-Y|--yes]` | Remove the installed Mihomo binary after confirmation |
 | `resources data update` | Refresh built-in service data and ruleset catalogs |
 | `schedule sync` | Rebuild scheduled jobs from UCI |
+
+`resources core check` fetches release metadata without downloading or installing
+the core archive. It returns `0` when the metadata was read successfully, including
+when the available version differs from the installed one.
 
 `resources core remove` and `config reset` prompt on a terminal. Non-interactive callers must pass `-y`, `-Y`, or `--yes` explicitly.
 
@@ -82,6 +87,9 @@ The equivalent command is:
 ```sh
 justclash.sh logs system [line_count]
 ```
+
+Follow JustClash entries as they appear with `justclash.sh logs follow`.
+Press `Ctrl+C` to stop following.
 
 System-log entries can contain addresses, domains, interface names, or endpoints. Inspect them before sharing.
 
@@ -143,9 +151,13 @@ generated Mihomo configuration separately with `config show mihomo --unsafe`.
 
 | Command | Purpose |
 | --- | --- |
+| `config validate` | Validate the saved UCI configuration without starting Mihomo |
 | `config show service` | Show UCI configuration with credential fields redacted |
 | `config show mihomo --unsafe` | Show raw generated Mihomo configuration |
 | `config show service --unsafe` | Show raw UCI configuration |
+
+`config validate` reports schema validation errors and returns a nonzero status
+when loading or validating UCI fails.
 
 > [!CAUTION]
 > `config show service` masks known credential fields. Its output can still include domains, endpoints, addresses, routing policy, and local topology. Commands with `--unsafe` additionally expose credentials and authorization data.

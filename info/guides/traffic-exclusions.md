@@ -101,7 +101,7 @@ A bypassed client can still query the router. If the router gives it a Fake-IP
 answer, the client attempts to reach that synthetic address directly and the
 connection fails.
 
-Under **Setup: Service → Traffic rules**, enable **Create nftables** and set
+Under **Setup → Service → Traffic rules**, enable **Create nftables** and set
 **Bypassed DNS redirect port** to the port of a separate resolver on the router.
 This redirect takes precedence over **Client DNS traffic** and covers TCP and
 UDP queries on port 53, including queries addressed to the router.
@@ -130,8 +130,7 @@ Clients can keep receiving their DNS server address from DHCPv6 or Router
 Advertisements. With IPv6 support disabled in JustClash, IPv6 queries still go
 to the resolver configured on the client.
 
-For a domain-only exception, use `fake_ip_exclude_domains` or
-`fake_ip_exclude_geosites`.
+For a domain-only exception, use `fake_ip_exclude_domains`.
 
 ```sh
 uci add_list justclash.proxy.fake_ip_exclude_domains='<DOMAIN_SUFFIX>'

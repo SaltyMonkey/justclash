@@ -9,18 +9,23 @@ JustClash has two kinds of LuCI pages: saved configuration and service managemen
 | Page | Usable with the core stopped | Data and actions |
 | --- | --- | --- |
 | Status | Service controls remain usable | Service state, start/stop, diagnostics, and core/data updates. Traffic, memory, rules, connection count, and updating active rulesets need the core API. |
-| Setup: Service | Yes | Saved startup, firewall, and service settings. |
-| Setup: Proxy | Yes | Saved core, listener, and controller settings. |
-| Setup: DNS | Yes | Saved DNS settings. |
-| Setup: Routing | Yes | Saved outbounds, providers, groups, and routing assignments. |
-| Setup: Rulesets | Yes | Saved ruleset definitions. |
-| Service logs | Yes | JustClash's startup and service journal through rpcd. Use this page to investigate a core that fails to start. |
-| Nodes | Live data and actions unavailable | Active groups and providers, node selection, delay tests, and runtime mode changes through the Mihomo API. |
-| Rules | Live data and actions unavailable | Rules loaded into the running core and their runtime enabled/disabled state. |
-| Connections | Live data and actions unavailable | Active core connections and actions to close them. |
-| Realtime logs | Live stream unavailable | The live Mihomo log stream through WebSocket. It is separate from Service logs. |
+| Monitor → Nodes | Page opens | Active groups and providers, node selection, and delay tests. |
+| Monitor → Connections | Page opens | Active core connections and actions to close them. |
+| Monitor → Rules | Page opens | Rules loaded into the running core and their runtime enabled/disabled state. |
+| Monitor → Rule Providers | Page opens | Loaded rule providers and manual ruleset updates. |
+| Logs → Service logs | Yes | JustClash's startup and service log through rpcd. Use this page to investigate a core that fails to start. |
+| Logs → Realtime logs | Page opens | The live Mihomo log stream through WebSocket. |
+| Setup → Service | Yes | Saved startup, firewall, and service settings. |
+| Setup → Proxy | Yes | Saved core, listener, and controller settings. |
+| Setup → DNS | Yes | Saved DNS settings. |
+| Setup → Routing | Yes | Saved outbounds, providers, groups, and routing assignments. |
+| Setup → Rulesets | Yes | Saved ruleset definitions. |
+| Setup → Inbounds | Yes | Saved HTTP, SOCKS, and mixed listeners and their routing assignments. |
 
-Use **Setup: Routing** and **Setup: Rulesets** to edit saved routing configuration while the core is stopped. **Rules** shows the current runtime rules; it is not the saved-configuration editor. Likewise, **Nodes** controls active selections, while **Setup: Routing** defines saved outbounds and groups.
+**Page opens** means LuCI can display the page while its live data and actions
+require a running core.
+
+Use **Setup → Routing** and **Setup → Rulesets** to edit saved routing configuration while the core is stopped. **Rules** shows the current runtime rules; it is not the saved-configuration editor. Likewise, **Nodes** controls active selections, while **Setup → Routing** defines saved outbounds and groups.
 
 ## What the Current UI Shows
 
@@ -49,7 +54,7 @@ test is running; configured automatic health-check URLs stay unchanged.
 ## When a Live Page Is Unavailable
 
 - **Mihomo is not running:** open **Status** and start JustClash. Reload **Nodes** or **Rules** afterwards; the streaming pages reconnect as described below. If startup fails, inspect **Service logs** first.
-- **API access was denied:** check the API password under **Setup: Proxy**, apply the intended settings, and reload the page. A running service does not guarantee that the browser has valid API credentials.
+- **API access was denied:** check the API password under **Setup → Proxy**, apply the intended settings, and reload the page. A running service does not guarantee that the browser has valid API credentials.
 - **The API cannot be reached or times out:** confirm the service state, controller access, and API TLS settings. The browser connects directly to the Mihomo controller using the host used to open LuCI; rpcd does not relay these live requests.
 - **LuCI uses HTTPS:** the controller needs HTTPS/WSS and a trusted certificate.
   Follow [controller TLS setup](../guides/controller-tls.md#recommended-topologies)

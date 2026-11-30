@@ -113,7 +113,7 @@ When IPv6 support is disabled or unavailable, IPv6 traffic is not governed by th
 ## Verify Changes
 
 1. Stop high-volume transfers.
-2. Open **Services → JustClash → Setup: Service → Traffic rules**.
+2. Open **Services → JustClash → Setup → Service → Traffic rules**.
 3. Review the Fake-IP exclusions and selected client interfaces.
 4. Save & Apply.
 5. Check **Connections**, **Rules**, and **Service logs**.

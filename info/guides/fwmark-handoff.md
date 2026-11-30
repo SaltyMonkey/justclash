@@ -46,7 +46,7 @@ Keep their routing tables and priorities coordinated with JustClash's policy rou
 
 ## Configure the Outbound in LuCI
 
-In **Setup: Routing → Proxies**, add an enabled entry:
+In **Setup → Routing → Proxies**, add an enabled entry:
 
 | Field | Value |
 | --- | --- |

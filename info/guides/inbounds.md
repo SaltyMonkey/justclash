@@ -17,13 +17,13 @@ before enabling it.
 
 ## Configure in LuCI
 
-Open **Services → JustClash → Setup: Inbounds**, immediately after **Setup: Routing**.
+Open **Services → JustClash → Setup → Inbounds**, immediately after **Setup → Routing**.
 The **Inbounds** table uses the same add, edit, clone, and remove
 controls as the outbound/group tables.
 
 1. Configure OpenWrt firewall access to the inbound port for trusted clients,
    covering TCP and UDP and both IPv4 and IPv6 where supported.
-2. Under **Setup: Inbounds**, add a row and select **Mixed Port**, **SOCKS**, or
+2. Under **Setup → Inbounds**, add a row and select **Mixed Port**, **SOCKS**, or
    **HTTP**. Keep the generated **Name** or enter your own using 1–64 ASCII letters,
    digits, hyphens, or underscores.
 3. Set **Port** and choose **Send traffic to**. Add **Authentication** entries
