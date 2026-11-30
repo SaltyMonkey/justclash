@@ -64,10 +64,12 @@ if [ "$(uci -q get justclash.final_rules)" = "final_rules" ]; then
     migration_changed=1
 fi
 
-if uci -q get justclash.proxy.fake_ip_exclude_rulesets >/dev/null 2>&1; then
-    uci -q delete justclash.proxy.fake_ip_exclude_rulesets || exit 1
-    migration_changed=1
-fi
+for option in fake_ip_exclude_rulesets fake_ip_exclude_geosites; do
+    if uci -q get "justclash.proxy.$option" >/dev/null 2>&1; then
+        uci -q delete "justclash.proxy.$option" || exit 1
+        migration_changed=1
+    fi
+done
 
 # Keep an explicit new setting; upgrade should not win an argument with the user.
 if legacy_dns_mode=$(uci -q get justclash.settings.nft_dns_udp_mode); then
@@ -76,7 +78,10 @@ if legacy_dns_mode=$(uci -q get justclash.settings.nft_dns_udp_mode); then
     migration_changed=1
 fi
 add_missing_option "justclash.settings.nft_dns_mode" "BY RULES" || exit 1
+add_missing_option "justclash.settings.mihomo_disable_system_ca" "0" || exit 1
+add_missing_option "justclash.settings.mihomo_disable_embed_ca" "0" || exit 1
 add_missing_option "justclash.proxy.respect_rules" "0" || exit 1
+add_missing_option "justclash.direct_rules" "direct_rules" || exit 1
 
 if uci -q get justclash.settings.skip_environment_checks >/dev/null 2>&1; then
     uci -q delete justclash.settings.skip_environment_checks || exit 1
