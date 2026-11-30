@@ -121,6 +121,7 @@ yaml_document_write_services() {
     echo "  server: $(str_yaml_quote "$core_ntp_server")"
     echo "  port: $core_ntp_port"
     echo "  interval: $core_ntp_interval"
+    echo "  dialer-proxy: DIRECT"
     echo ""
     printf '%s\n' "rule-providers: $rule_providers"
     echo ""
