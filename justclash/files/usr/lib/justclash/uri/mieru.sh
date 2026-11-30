@@ -71,7 +71,7 @@ parse_mieru_url() {
         protocol)
             local decoded_proto
             decoded_proto="$(str_url_decode "$v")"
-            transport=$(printf '%s' "$decoded_proto" | tr '[:upper:]' '[:lower:]')
+            transport=$(printf '%s' "$decoded_proto" | tr 'a-z' 'A-Z')
             ;;
         esac
     done
