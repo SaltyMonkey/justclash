@@ -29,6 +29,7 @@
                 "justclash-core": [
                     "status",
                     "versions",
+                    "core_check",
                     "check",
                     "config_show",
                     "logs"

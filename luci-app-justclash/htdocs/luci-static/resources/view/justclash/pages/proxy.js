@@ -46,7 +46,7 @@ return view.extend({
         o.rmempty = false;
 
         o = s.taboption(tabname, form.Flag, "unified_delay", _("Unified delay:"));
-        o.description = _("Use the same delay value when checking response time, so test results stay more consistent.");
+        o.description = _("Measure proxy latency with less influence from connection handshakes.");
         o.default = primitives.TRUE;
         o.rmempty = false;
 
@@ -56,7 +56,7 @@ return view.extend({
         o.default = primitives.TRUE;
 
         o = s.taboption(tabname, form.Value, "global_ua", _("User-Agent for downloads:"));
-        o.description = _("User-Agent sent when downloading external files such as subscriptions or rule lists. Select a preset or type your own. Choose \"Random\" to pick a different browser UA on every service start.");
+        o.description = _("User-Agent sent when downloading external files such as subscriptions or rule lists. Select a preset or type your own. Choose \"Random\" to pick a browser User-Agent when the configuration is generated.");
         o.default = common.defaultUaPresets[2].value;
         o.rmempty = false;
         common.defaultUaPresets.forEach(p => o.value(p.value, p.label));
@@ -114,7 +114,7 @@ return view.extend({
         s.tab(tabname, _("GeoData settings"));
 
         o = s.taboption(tabname, form.Flag, "geodata_mode", _("Enable:"));
-        o.description = _("Enable geodata features in rules.");
+        o.description = _("Use the .dat format for GeoIP data and show Geosite and GeoIP rule fields on the Routing page.");
         o.rmempty = false;
         o.default = primitives.FALSE;
 

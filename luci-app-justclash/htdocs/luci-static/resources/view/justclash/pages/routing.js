@@ -593,7 +593,7 @@ return view.extend({
         };
 
         o = spp.taboption(tabname, form.Value, "header_user_agent", _("User agent header:"));
-        o.description = _("User-Agent header sent to the server with each proxy provider request. Select a preset or type your own. Choose \"Random\" to pick a different browser UA on every service start. Empty values use the Mihomo preset.");
+        o.description = _("User-Agent header sent with each proxy provider request. Select a preset or type your own. Choose \"Random\" to pick a browser User-Agent when the configuration is generated. Empty values use the Mihomo preset.");
         o.editable = true;
         o.rmempty = true;
         o.modalonly = true;
@@ -645,7 +645,7 @@ return view.extend({
         o.validate = function (section_id, value) {
             return (common.isValidHttpUrl(value)) ? true : _("Only http:// or https:// URLs are allowed.");
         };
-        o.description = _("URL for node availability check (required for proxy provider functionality).");
+        o.description = _("URL used to test provider nodes when Health check is enabled.");
         o.retain = true;
         o.depends("health_check", primitives.TRUE);
         o.modalonly = true;
@@ -824,7 +824,7 @@ return view.extend({
         o.validate = function (section_id, value) {
             return (common.isValidHttpUrl(value)) ? true : _("Only http:// or https:// URLs are allowed.");
         };
-        o.description = _("URL for node availability check (required for proxy group functionality).");
+        o.description = _("URL used to test nodes listed directly in the group. Nodes imported from a provider use that provider's health check settings.");
         o.modalonly = true;
 
         o = s2.taboption(tabname, form.Value, "expected_status", _("Check status:"));
@@ -879,7 +879,7 @@ return view.extend({
             o.value(item.value, item.text);
         });
         o.default = common.defaultHealthCheckTimeoutMs[3].value;
-        o.description = _("Timeout for each individual health check in milliseconds. Presets show the equivalent duration in seconds in parentheses.");
+        o.description = _("Timeout in milliseconds for each group health check. It also sets the time window for counting connection failures.");
         o.validate = function (section_id, value) {
             return common.validateMillisecondsTimeout(value);
         };
@@ -893,7 +893,7 @@ return view.extend({
         });
         o.default = common.defaultMaxFailedTimes[4].value;
         o.placeholder = _("Example: %s").format(common.defaultMaxFailedTimes[4].value);
-        o.description = _("How many failed health checks are allowed before the node is treated as unavailable.");
+        o.description = _("Connection failure threshold that triggers an extra health check for the group.");
         o.validate = function (section_id, value) {
             return common.validateIntegerRange(value, 1, 100);
         };
@@ -1028,8 +1028,8 @@ return view.extend({
         o.optional = true;
         o.modalonly = true;
 
-        s4 = m.section(form.GridSection, "block_rules", _("Block rules:"),
-            _("Block domains and destination IP ranges using rulesets or manual entries. Mihomo DNS handles domain blocking. IP blocks are checked after fixed inbound routes and before group and proxy rules."));
+        s4 = m.section(form.GridSection, "block_rules", _("Block overrides:"),
+            _("Block domains and destination IP ranges using rulesets or manual entries. Mihomo DNS handles domain blocking. IP blocks are checked after fixed inbound routes and before direct, group, and proxy rules."));
         s4.anonymous = true;
         s4.addremove = false;
         s4.nodescriptions = true;
@@ -1052,20 +1052,24 @@ return view.extend({
         o.description = _("Ready-made blocklists for ads and harmful sites. Matching traffic will be blocked. Choose the ones you want to use, or leave this empty.");
         o.modalonly = true;
 
-        o = s4.taboption(tabname, form.ListValue, "proxy", _("Download through:"));
+        o = s4.taboption(tabname, form.DummyValue, "_download_proxy", _("Download through:"));
         o.width = "10%";
-        o.description = _("Choose which proxy or group should be used when downloading these lists from the internet.");
-        o.value(common.endRuleOptions[0].value, common.endRuleOptions[0].text);
-        o.default = common.endRuleOptions[0].value;
-        o.rmempty = false;
-        routingOptions.makeDynamic(o, common.binName, [common.endRuleOptions[0]]);
-        o.textvalue = function (section_id) {
-            const proxy = this.cfgvalue(section_id) || this.default;
+        o.modalonly = false;
+        o.textvalue = function (sectionId) {
+            const proxy = uci.get(common.binName, sectionId, "proxy") || common.endRuleOptions[0].value;
             const label = common.endRuleOptions.find(item => item.value === proxy)?.text || proxy;
             return E("div", { class: "jc-connection-badges" }, [
                 E("span", { class: "jc-type-badge" }, label)
             ]);
         };
+
+        o = s4.taboption(tabname, form.ListValue, "proxy", _("Download through:"));
+        o.description = _("Choose which proxy or group should be used when downloading these lists from the internet.");
+        o.value(common.endRuleOptions[0].value, common.endRuleOptions[0].text);
+        o.default = common.endRuleOptions[0].value;
+        o.rmempty = false;
+        o.modalonly = true;
+        routingOptions.makeDynamic(o, common.binName, [common.endRuleOptions[0]]);
 
         o = s4.taboption(tabname, form.Value, "list_update_interval", _("List update interval:"));
         o.description = _("How often remote lists should be checked for updates, in seconds. Presets show the equivalent duration in parentheses.");
@@ -1125,6 +1129,93 @@ return view.extend({
         o.datatype = datatypes.CIDR4;
         o.modalonly = true;
 
+        const direct = m.section(form.GridSection, "direct_rules", _("Direct overrides:"),
+            _("Send matching traffic through Mihomo's DIRECT action. These rules are checked after blocking and before group and proxy rules."));
+        direct.anonymous = true;
+        direct.addremove = false;
+        direct.nodescriptions = true;
+        direct.filter = sectionId => sectionId === "direct_rules";
+
+        tabname = "directrules_tab";
+        direct.tab(tabname, _("Rulesets"));
+
+        o = direct.taboption(tabname, form.Flag, "enabled", _("Enabled"));
+        o.width = "10%";
+        o.default = primitives.TRUE;
+        o.rmempty = false;
+        o.editable = true;
+
+        o = direct.taboption(tabname, form.DynamicList, "enabled_list", _("Use with rules:"));
+        configureRulesetChoices(o, result.rulesetsItems);
+        o.modalonly = true;
+
+        o = direct.taboption(tabname, form.DummyValue, "_download_proxy", _("Download through:"));
+        o.width = "10%";
+        o.modalonly = false;
+        o.textvalue = function (sectionId) {
+            const proxy = uci.get(common.binName, sectionId, "proxy") || common.endRuleOptions[0].value;
+            const label = common.endRuleOptions.find(item => item.value === proxy)?.text || proxy;
+            return E("div", { class: "jc-connection-badges" }, [
+                E("span", { class: "jc-type-badge" }, label)
+            ]);
+        };
+
+        o = direct.taboption(tabname, form.ListValue, "proxy", _("Download through:"));
+        o.description = _("Choose which proxy or group should be used when downloading these lists from the internet.");
+        o.value(common.endRuleOptions[0].value, common.endRuleOptions[0].text);
+        o.default = common.endRuleOptions[0].value;
+        o.rmempty = false;
+        o.modalonly = true;
+        routingOptions.makeDynamic(o, common.binName, [common.endRuleOptions[0]]);
+
+        o = direct.taboption(tabname, form.Value, "list_update_interval", _("List update interval:"));
+        o.description = _("How often remote lists should be checked for updates, in seconds. Presets show the equivalent duration in parentheses.");
+        o.datatype = datatypes.UINTEGER;
+        o.rmempty = false;
+        common.defaultRuleSetUpdateIntervalSec.forEach(item => {
+            o.value(item.value, item.text);
+        });
+        o.default = common.defaultRuleSetUpdateIntervalSec[2].value;
+        o.validate = (sectionId, value) => common.validateListUpdateInterval(value);
+        o.modalonly = true;
+
+        o = direct.taboption(tabname, form.Value, "size_limit", _("Size limit:"));
+        o.description = _("Maximum download size in bytes. Presets show the equivalent size in MiB in parentheses. Use 0 to disable the limit.");
+        o.datatype = datatypes.UINTEGER;
+        o.rmempty = false;
+        common.defaultDownloadSizeLimits.forEach(item => {
+            o.value(item.value, item.text);
+        });
+        o.default = common.defaultDownloadSizeLimits[5].value;
+        o.modalonly = true;
+
+        if (result.geoDataMode) {
+            tabname = "directgeodatarules_tab";
+            direct.tab(tabname, _("Geodata rules"));
+
+            o = direct.taboption(tabname, form.DynamicList, "enabled_geosite_list", _("Use with geosite:"));
+            o.optional = true;
+            o.editable = true;
+            o.modalonly = true;
+
+            o = direct.taboption(tabname, form.DynamicList, "enabled_geoip_list", _("Use with geoip:"));
+            o.optional = true;
+            o.editable = true;
+            o.modalonly = true;
+        }
+
+        tabname = "directmanualrules_tab";
+        direct.tab(tabname, _("Manual rules"));
+
+        o = direct.taboption(tabname, DomainSuffixList, "additional_domain_direct", _("Domain suffix:"));
+        o.optional = true;
+        o.modalonly = true;
+
+        o = direct.taboption(tabname, CidrList, "additional_destip_direct", _("IP CIDR:"));
+        o.description = _("Enter one CIDR per line.");
+        o.optional = true;
+        o.modalonly = true;
+
         //            .cbi-section:not(:nth-last-of-type(-n+2)) > .cbi-section-node { max-height:395px; min-height:395px; overflow-y:auto; }
         //
         //@media (max-width: 768px) {
@@ -1171,7 +1262,8 @@ return view.extend({
                 white-space: normal;
                 overflow-wrap: anywhere;
             }
-            #cbi-justclash-block_rules > .cbi-section-actions > div {
+            #cbi-justclash-block_rules > .cbi-section-actions > div,
+            #cbi-justclash-direct_rules > .cbi-section-actions > div {
                 display: inline-flex;
             }
             .cbi-value[data-name="enabled"] .cbi-value-title,

@@ -81,7 +81,7 @@ return baseclass.extend({
     ],
     // proxy-groups.[*].timeout & proxy-providers.[*].health-check.timeout (Milliseconds)
     defaultHealthCheckTimeoutMs: [1000, 2000, 3000, 5000, 10000].map(v => makePresetValue(v, v === 1000 ? _("1 second") : _("%d seconds").format(v / 1000))),
-    // Proxy groups max failed times before marking as unhealthy
+    // Connection failure thresholds for an extra group health check
     defaultMaxFailedTimes: [1, 2, 3, 4, 5, 10].map(v => ({ value: String(v), text: String(v) })),
     // proxy-providers.[*].health-check.interval (Seconds)
     defaultProxyProviderHealthCheckSec: [60, 120, 180, 360, 720].map(v => makePresetValue(v, v === 60 ? _("1 minute") : _("%d minutes").format(v / 60))),
@@ -123,6 +123,7 @@ return baseclass.extend({
         "https://conn1.oppomobile.com/generate_204",
         "https://wifi.vivo.com.cn/generate_204",
         "https://connectivitycheck.platform.hihonorcloud.com/generate_204",
+        "https://www.youtube.com/generate_204",
     ],
     // proxy-groups.[*].type
     defaultProxyGroupsTypes: [
@@ -136,7 +137,8 @@ return baseclass.extend({
         { value: "consistent-hashing", text: _("Consistent hashing") },
         { value: "round-robin", text: _("Round robin") },
         { value: "sticky-sessions", text: _("Sticky sessions") },
-        { value: "least-connections", text: _("Least connections") }
+        { value: "least-connections", text: _("Least connections (Custom)") },
+        { value: "time-rotation", text: _("Time rotation (Custom)") }
     ],
     // proxies.[*].ip-version
     defaultIPVersionValues: [
@@ -837,16 +839,19 @@ return baseclass.extend({
     },
     // Tab titles.
     stub_status_tab: _("Status"),
+    stub_monitor_tab: _("Monitor"),
+    stub_logs_tab: _("Logs"),
+    stub_setup_tab: _("Setup"),
     stub_nodes_tab: _("Nodes"),
     stub_rules_tab: _("Rules"),
     stub_rule_providers_tab: _("Rule Providers"),
     stub_service_logs_tab: _("Service logs"),
     stub_realtime_logs_tab: _("Realtime logs"),
     stub_connections_tab: _("Connections"),
-    stub_service_tab: _("Setup: Service"),
-    stub_proxy_tab: _("Setup: Proxy"),
-    stub_dns_tab: _("Setup: DNS"),
-    stub_rulesets_tab: _("Setup: Rulesets"),
-    stub_routing_tab: _("Setup: Routing"),
-    stub_inbounds_tab: _("Setup: Inbounds")
+    stub_service_tab: _("Service"),
+    stub_proxy_tab: _("Proxy"),
+    stub_dns_tab: _("DNS"),
+    stub_rulesets_tab: _("Rulesets"),
+    stub_routing_tab: _("Routing"),
+    stub_inbounds_tab: _("Inbounds")
 });

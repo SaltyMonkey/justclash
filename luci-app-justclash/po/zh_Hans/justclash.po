@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: justclash\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 20:34+0300\n"
+"POT-Creation-Date: 2026-11-29 20:50+0300\n"
 "PO-Revision-Date: 2026-05-13 20:54+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -161,431 +161,447 @@ msgstr "调试"
 msgid "Silent"
 msgstr "静默"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:129
+#: htdocs/luci-static/resources/view/justclash/common.js:130
 msgid "Select"
 msgstr "手动选择"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:130
+#: htdocs/luci-static/resources/view/justclash/common.js:131
 msgid "Fallback"
 msgstr "故障转移 (Fallback)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:131
+#: htdocs/luci-static/resources/view/justclash/common.js:132
 msgid "Load balancer"
 msgstr "负载均衡 (Load balance)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:132
+#: htdocs/luci-static/resources/view/justclash/common.js:133
 msgid "URL Test"
 msgstr "自动测速 (URL Test)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:136
+#: htdocs/luci-static/resources/view/justclash/common.js:137
 msgid "Consistent hashing"
 msgstr "一致性哈希"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:137
+#: htdocs/luci-static/resources/view/justclash/common.js:138
 msgid "Round robin"
 msgstr "轮询"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:138
+#: htdocs/luci-static/resources/view/justclash/common.js:139
 msgid "Sticky sessions"
 msgstr "粘性会话"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:139
-msgid "Least connections"
-msgstr "最少连接"
+#: htdocs/luci-static/resources/view/justclash/common.js:140
+msgid "Least connections (Custom)"
+msgstr "最少连接 (Custom)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:151 htdocs/luci-static/resources/view/justclash/common.js:156 htdocs/luci-static/resources/view/justclash/common.js:162 htdocs/luci-static/resources/view/justclash/common.js:198
+#: htdocs/luci-static/resources/view/justclash/common.js:141
+msgid "Time rotation (Custom)"
+msgstr "按时间轮换 (Custom)"
+
+#: htdocs/luci-static/resources/view/justclash/common.js:153 htdocs/luci-static/resources/view/justclash/common.js:158 htdocs/luci-static/resources/view/justclash/common.js:164 htdocs/luci-static/resources/view/justclash/common.js:200
 msgid "By rules"
 msgstr "按规则"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:152 htdocs/luci-static/resources/view/justclash/common.js:157 htdocs/luci-static/resources/view/justclash/common.js:163
+#: htdocs/luci-static/resources/view/justclash/common.js:154 htdocs/luci-static/resources/view/justclash/common.js:159 htdocs/luci-static/resources/view/justclash/common.js:165
 msgid "Drop"
 msgstr "丢弃 (Drop)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:158
+#: htdocs/luci-static/resources/view/justclash/common.js:160
 msgid "Hijack"
 msgstr "劫持"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:164 htdocs/luci-static/resources/view/justclash/common.js:197
+#: htdocs/luci-static/resources/view/justclash/common.js:166 htdocs/luci-static/resources/view/justclash/common.js:199
 msgid "Direct"
 msgstr "直连 (Direct)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:168
+#: htdocs/luci-static/resources/view/justclash/common.js:170
 msgid "Random popular"
 msgstr "随机热门"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:169
+#: htdocs/luci-static/resources/view/justclash/common.js:171
 msgid "JustClash"
 msgstr "JustClash"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:170
+#: htdocs/luci-static/resources/view/justclash/common.js:172
 msgid "Mihomo"
 msgstr "Mihomo"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:186
+#: htdocs/luci-static/resources/view/justclash/common.js:188
 msgid "Stable"
 msgstr "正式版 (Stable)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:187
+#: htdocs/luci-static/resources/view/justclash/common.js:189
 msgid "Alpha"
 msgstr "测试版 (Alpha)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:199
+#: htdocs/luci-static/resources/view/justclash/common.js:201
 msgid "Reject"
 msgstr "拒绝 (Reject)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:210
+#: htdocs/luci-static/resources/view/justclash/common.js:212
 msgid "Use a non-negative integer"
 msgstr "使用非负整数"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:214
+#: htdocs/luci-static/resources/view/justclash/common.js:216
 msgid "Number is too large"
 msgstr "数字太大"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:217
+#: htdocs/luci-static/resources/view/justclash/common.js:219
 #, javascript-format
 msgid "Value must be at least %s"
 msgstr "值必须至少为 %s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:220
+#: htdocs/luci-static/resources/view/justclash/common.js:222
 #, javascript-format
 msgid "Value must not exceed %s"
 msgstr "值不得超过 %s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:228
+#: htdocs/luci-static/resources/view/justclash/common.js:230
 msgid "Use up to 28 HTTP status codes or ranges from 100 to 599, separated by /."
 msgstr "请输入最多 28 个 HTTP 状态码或范围，状态码须在 100 到 599 之间，各项用 / 分隔。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:282
+#: htdocs/luci-static/resources/view/justclash/common.js:284
 msgid "Invalid HTTP(S) URL"
 msgstr "无效的 HTTP(S) URL"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:288
+#: htdocs/luci-static/resources/view/justclash/common.js:290
 msgid "Invalid HTTPS URL"
 msgstr "无效的 HTTPS URL"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:296
+#: htdocs/luci-static/resources/view/justclash/common.js:298
 msgid "URL must point to a .zip file"
 msgstr "URL 必须指向一个 .zip 文件"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:373
+#: htdocs/luci-static/resources/view/justclash/common.js:375
 msgid "Invalid nameserver format. Allowed: quic://, https://, tls://, udp://, dhcp://, IPv4/IPv6 address or [IPv6]:port."
 msgstr "名称服务器格式无效。允许使用 quic://, https://, tls://, udp://, dhcp://、IPv4/IPv6 地址或 [IPv6]:端口。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:399
+#: htdocs/luci-static/resources/view/justclash/common.js:401
 msgid "Name must contain 1-64 letters, digits, hyphens, and underscores"
 msgstr "名称必须包含 1-64 个字母、数字、连字符和下划线"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:412
+#: htdocs/luci-static/resources/view/justclash/common.js:414
 msgid "Use a user name or numeric UID"
 msgstr "使用用户名或数字 UID"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:421
+#: htdocs/luci-static/resources/view/justclash/common.js:423
 msgid "Routing mark must not contain whitespace or control characters"
 msgstr "路由标记不得包含空格或控制字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:424
+#: htdocs/luci-static/resources/view/justclash/common.js:426
 msgid "Use a decimal or hex number, for example 16777216 or 0x1000000"
 msgstr "使用十进制或十六进制数字，例如 16777216 或 0x1000000"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:428
+#: htdocs/luci-static/resources/view/justclash/common.js:430
 msgid "Routing mark is too large"
 msgstr "路由标记太大"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:431
+#: htdocs/luci-static/resources/view/justclash/common.js:433
 msgid "Routing mark must be between 1 and 2147483647"
 msgstr "路由标记必须介于 1 和 2147483647 之间"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:434
+#: htdocs/luci-static/resources/view/justclash/common.js:436
 msgid "Routing mark bits 0x4 and 0x80 are reserved by JustClash"
 msgstr "路由标记位 0x4 和 0x80 由 JustClash 保留"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:443 htdocs/luci-static/resources/view/justclash/common.js:459
+#: htdocs/luci-static/resources/view/justclash/common.js:445 htdocs/luci-static/resources/view/justclash/common.js:461
 msgid "Value must not contain whitespace or control characters"
 msgstr "值不得包含空格或控制字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:446
+#: htdocs/luci-static/resources/view/justclash/common.js:448
 msgid "Value must use the user:pass format"
 msgstr "值必须使用用户名:密码格式"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:453
+#: htdocs/luci-static/resources/view/justclash/common.js:455
 msgid "API password cannot be empty"
 msgstr "API 密码不能为空"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:456
+#: htdocs/luci-static/resources/view/justclash/common.js:458
 msgid "Use at least 8 characters"
 msgstr "至少使用 8 个字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:482
+#: htdocs/luci-static/resources/view/justclash/common.js:484
 msgid "Proxy link cannot be empty!"
 msgstr "代理链接不能为空！"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:484
+#: htdocs/luci-static/resources/view/justclash/common.js:486
 msgid "Proxy link is too long"
 msgstr "代理链接太长"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:486
+#: htdocs/luci-static/resources/view/justclash/common.js:488
 msgid "Proxy link contains control characters!"
 msgstr "代理链接包含控制字符！"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:489
+#: htdocs/luci-static/resources/view/justclash/common.js:491
 msgid "Input is not supported or incorrect!"
 msgstr "输入不受支持或不正确！"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:491
+#: htdocs/luci-static/resources/view/justclash/common.js:493
 msgid "Proxy link contains not encoded whitespace!"
 msgstr "代理链接包含未编码的空格！"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:496
+#: htdocs/luci-static/resources/view/justclash/common.js:498
 msgid "DIRECT link must be exactly direct://"
 msgstr "DIRECT 链接必须完全为 direct://"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:504
+#: htdocs/luci-static/resources/view/justclash/common.js:506
 msgid "Proxy link can't be parsed!"
 msgstr "代理链接无法解析！"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:513
+#: htdocs/luci-static/resources/view/justclash/common.js:515
 msgid "Domain must not contain spaces or control characters"
 msgstr "域名不得包含空格或控制字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:516
+#: htdocs/luci-static/resources/view/justclash/common.js:518
 msgid "Suffix must not start or end with a dot or hyphen"
 msgstr "后缀不得以点或连字符开头或结尾"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:519
+#: htdocs/luci-static/resources/view/justclash/common.js:521
 msgid "Double dots are not allowed"
 msgstr "不允许使用双点"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:524
+#: htdocs/luci-static/resources/view/justclash/common.js:526
 msgid "There must be no empty segments between dots"
 msgstr "点之间不得有空段"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:527
+#: htdocs/luci-static/resources/view/justclash/common.js:529
 msgid "Each domain segment must not exceed 63 characters"
 msgstr "每个域段不得超过 63 个字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:530
+#: htdocs/luci-static/resources/view/justclash/common.js:532
 msgid "Domain segments may contain only letters, digits, hyphens, and asterisks"
 msgstr "域段只能包含字母、数字、连字符和星号"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:533
+#: htdocs/luci-static/resources/view/justclash/common.js:535
 msgid "Domain segments must not start or end with a hyphen"
 msgstr "域段不得以连字符开头或结尾"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:536
+#: htdocs/luci-static/resources/view/justclash/common.js:538
 msgid "Suffix length must not exceed 253 characters"
 msgstr "后缀长度不得超过 253 个字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:562
+#: htdocs/luci-static/resources/view/justclash/common.js:564
 msgid "Invalid policy format. Use domain/nameserver."
 msgstr "策略格式无效。使用 域名/名称服务器。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:581
+#: htdocs/luci-static/resources/view/justclash/common.js:583
 msgid "Invalid host format. Use domain/ip."
 msgstr "主机格式无效。请使用 域名/IP。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:590
+#: htdocs/luci-static/resources/view/justclash/common.js:592
 msgid "Invalid IP address"
 msgstr "IP 地址无效"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:602
+#: htdocs/luci-static/resources/view/justclash/common.js:604
 msgid "Server must be a non-empty host without whitespace"
 msgstr "Server 必须是没有空格的非空主机"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:609
+#: htdocs/luci-static/resources/view/justclash/common.js:611
 msgid "Server and port fields are required for this proxy type."
 msgstr "此代理类型必须包含 server 和 port 字段。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:619
+#: htdocs/luci-static/resources/view/justclash/common.js:621
 msgid "JSON object cannot be empty"
 msgstr "JSON 对象不能为空"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:624 htdocs/luci-static/resources/view/justclash/lib/routing.js:18
+#: htdocs/luci-static/resources/view/justclash/common.js:626 htdocs/luci-static/resources/view/justclash/lib/routing.js:18
 msgid "Invalid JSON format"
 msgstr "无效的 JSON 格式"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:629
+#: htdocs/luci-static/resources/view/justclash/common.js:631
 msgid "JSON array must contain exactly one proxy object."
 msgstr "JSON 数组必须只包含一个代理对象。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:635
+#: htdocs/luci-static/resources/view/justclash/common.js:637
 msgid "JSON must be an object"
 msgstr "JSON 必须是一个对象"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:638
+#: htdocs/luci-static/resources/view/justclash/common.js:640
 msgid "Name field must not be defined in object."
 msgstr "对象中不得定义 Name 字段。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:647
+#: htdocs/luci-static/resources/view/justclash/common.js:649
 msgid "JSON must contain a type field."
 msgstr "JSON 必须包含 type 字段。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:650
+#: htdocs/luci-static/resources/view/justclash/common.js:652
 msgid "Proxy type contains unsupported characters"
 msgstr "代理类型包含不受支持的字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:654
+#: htdocs/luci-static/resources/view/justclash/common.js:656
 msgid "DIRECT proxy type must be defined without server or port fields."
 msgstr "DIRECT 代理类型必须在没有服务器或端口字段的情况下定义。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:667
+#: htdocs/luci-static/resources/view/justclash/common.js:669
 msgid "WireGuard peers must be a non-empty array."
 msgstr "WireGuard 的 peers 字段必须是非空数组。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:673
+#: htdocs/luci-static/resources/view/justclash/common.js:675
 #, javascript-format
 msgid "WireGuard peer %d must be a JSON object."
 msgstr "WireGuard 对等节点 %d 必须是 JSON 对象。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:677
+#: htdocs/luci-static/resources/view/justclash/common.js:679
 #, javascript-format
 msgid "WireGuard peer %d: %s"
 msgstr "WireGuard 对等节点 %d：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:685
+#: htdocs/luci-static/resources/view/justclash/common.js:687
 msgid "Mieru port and port-range fields cannot be used together."
 msgstr "Mieru 的 port 和 port-range 字段不能同时使用。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:693 htdocs/luci-static/resources/view/justclash/common.js:698
+#: htdocs/luci-static/resources/view/justclash/common.js:695 htdocs/luci-static/resources/view/justclash/common.js:700
 msgid "Port range must use START-END with ports from 1 to 65535."
 msgstr "端口范围必须使用 START-END 格式，端口取值为 1 到 65535。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:717
+#: htdocs/luci-static/resources/view/justclash/common.js:719
 msgid "Only lowercase letters, digits, and the '|' separator are allowed. No spaces or special symbols."
 msgstr "仅允许小写字母、数字和 '|' 分隔符。没有空格或特殊符号。"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:720
+#: htdocs/luci-static/resources/view/justclash/common.js:722
 msgid "Empty proxy types are not allowed"
 msgstr "不允许使用空的代理类型"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:727
+#: htdocs/luci-static/resources/view/justclash/common.js:729
 msgid "Unsupported type: "
 msgstr "不支持的类型: "
 
-#: htdocs/luci-static/resources/view/justclash/common.js:736
+#: htdocs/luci-static/resources/view/justclash/common.js:738
 msgid "This field cannot be empty"
 msgstr "此字段不能为空"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:743
+#: htdocs/luci-static/resources/view/justclash/common.js:745
 msgid "Use a proxy/group name or supported action"
 msgstr "使用代理/组名称或支持的动作"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:754 htdocs/luci-static/resources/view/justclash/common.js:761
+#: htdocs/luci-static/resources/view/justclash/common.js:756 htdocs/luci-static/resources/view/justclash/common.js:763
 msgid "Age key has invalid format"
 msgstr "Age 密钥格式无效"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:770
+#: htdocs/luci-static/resources/view/justclash/common.js:772
 msgid "Filter expression must not exceed 1024 characters"
 msgstr "过滤表达式不得超过 1024 个字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:772
+#: htdocs/luci-static/resources/view/justclash/common.js:774
 msgid "Filter expression must not contain control characters"
 msgstr "过滤表达式不得包含控制字符"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:806
+#: htdocs/luci-static/resources/view/justclash/common.js:808
 #, javascript-format
 msgid "Connection ID: %s"
 msgstr "连接 ID：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:807
+#: htdocs/luci-static/resources/view/justclash/common.js:809
 #, javascript-format
 msgid "Protocol: %s (%s)"
 msgstr "协议：%s（%s）"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:807 htdocs/luci-static/resources/view/justclash/common.js:814 htdocs/luci-static/resources/view/justclash/common.js:821 htdocs/luci-static/resources/view/justclash/pages/routing.js:175 htdocs/luci-static/resources/view/justclash/pages/routing.js:415
+#: htdocs/luci-static/resources/view/justclash/common.js:809 htdocs/luci-static/resources/view/justclash/common.js:816 htdocs/luci-static/resources/view/justclash/common.js:823 htdocs/luci-static/resources/view/justclash/pages/routing.js:175 htdocs/luci-static/resources/view/justclash/pages/routing.js:415
 msgid "N/A"
 msgstr "不适用"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:810
+#: htdocs/luci-static/resources/view/justclash/common.js:812
 #, javascript-format
 msgid "Source: %s"
 msgstr "源：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:815
+#: htdocs/luci-static/resources/view/justclash/common.js:817
 #, javascript-format
 msgid "Destination: %s"
 msgstr "目标：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:818
+#: htdocs/luci-static/resources/view/justclash/common.js:820
 #, javascript-format
 msgid "Sniffed Host: %s"
 msgstr "嗅探到的主机：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:821
+#: htdocs/luci-static/resources/view/justclash/common.js:823
 #, javascript-format
 msgid "Rule: %s"
 msgstr "规则：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:822
+#: htdocs/luci-static/resources/view/justclash/common.js:824
 #, javascript-format
 msgid "Proxy Chain: %s"
 msgstr "代理链：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:824
+#: htdocs/luci-static/resources/view/justclash/common.js:826
 #, javascript-format
 msgid "Upload: %s"
 msgstr "上传：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:825
+#: htdocs/luci-static/resources/view/justclash/common.js:827
 #, javascript-format
 msgid "Download: %s"
 msgstr "下载：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:830 htdocs/luci-static/resources/view/justclash/common.js:832
+#: htdocs/luci-static/resources/view/justclash/common.js:832 htdocs/luci-static/resources/view/justclash/common.js:834
 #, javascript-format
 msgid "Start Time: %s"
 msgstr "开始时间：%s"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:839 htdocs/luci-static/resources/view/justclash/lib/status_actions.js:179
+#: htdocs/luci-static/resources/view/justclash/common.js:841 htdocs/luci-static/resources/view/justclash/lib/status_actions.js:179
 msgid "Status"
 msgstr "状态"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:840 htdocs/luci-static/resources/view/justclash/pages/nodes.js:508 htdocs/luci-static/resources/view/justclash/pages/nodes.js:516 htdocs/luci-static/resources/view/justclash/pages/nodes.js:678
+#: htdocs/luci-static/resources/view/justclash/common.js:842
+msgid "Monitor"
+msgstr "监控"
+
+#: htdocs/luci-static/resources/view/justclash/common.js:843
+msgid "Logs"
+msgstr "日志"
+
+#: htdocs/luci-static/resources/view/justclash/common.js:844
+msgid "Setup"
+msgstr "设置"
+
+#: htdocs/luci-static/resources/view/justclash/common.js:845 htdocs/luci-static/resources/view/justclash/pages/nodes.js:508 htdocs/luci-static/resources/view/justclash/pages/nodes.js:516 htdocs/luci-static/resources/view/justclash/pages/nodes.js:678
 msgid "Nodes"
 msgstr "节点 (Nodes)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:841 htdocs/luci-static/resources/view/justclash/pages/rules.js:184 htdocs/luci-static/resources/view/justclash/pages/rule_providers.js:144 htdocs/luci-static/resources/view/justclash/pages/rule_providers.js:158 htdocs/luci-static/resources/view/justclash/pages/status.js:95
+#: htdocs/luci-static/resources/view/justclash/common.js:846 htdocs/luci-static/resources/view/justclash/pages/rules.js:184 htdocs/luci-static/resources/view/justclash/pages/rule_providers.js:144 htdocs/luci-static/resources/view/justclash/pages/rule_providers.js:158 htdocs/luci-static/resources/view/justclash/pages/status.js:95
 msgid "Rules"
 msgstr "规则"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:842 htdocs/luci-static/resources/view/justclash/pages/rule_providers.js:202
+#: htdocs/luci-static/resources/view/justclash/common.js:847 htdocs/luci-static/resources/view/justclash/pages/rule_providers.js:202
 msgid "Rule Providers"
 msgstr "规则提供者"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:843 htdocs/luci-static/resources/view/justclash/pages/service_logs.js:117
+#: htdocs/luci-static/resources/view/justclash/common.js:848 htdocs/luci-static/resources/view/justclash/pages/service_logs.js:117
 msgid "Service logs"
 msgstr "服务日志"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:844 htdocs/luci-static/resources/view/justclash/pages/realtime_logs.js:246
+#: htdocs/luci-static/resources/view/justclash/common.js:849 htdocs/luci-static/resources/view/justclash/pages/realtime_logs.js:246
 msgid "Realtime logs"
 msgstr "实时日志"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:845 htdocs/luci-static/resources/view/justclash/pages/status.js:96
+#: htdocs/luci-static/resources/view/justclash/common.js:850 htdocs/luci-static/resources/view/justclash/pages/status.js:96
 msgid "Connections"
 msgstr "连接 (Connections)"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:846
-msgid "Setup: Service"
-msgstr "设置：服务"
+#: htdocs/luci-static/resources/view/justclash/common.js:851 htdocs/luci-static/resources/view/justclash/pages/status.js:88
+msgid "Service"
+msgstr "服务"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:847
-msgid "Setup: Proxy"
-msgstr "设置：代理"
+#: htdocs/luci-static/resources/view/justclash/common.js:852
+msgid "Proxy"
+msgstr "代理"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:848
-msgid "Setup: DNS"
-msgstr "设置：DNS"
+#: htdocs/luci-static/resources/view/justclash/common.js:853
+msgid "DNS"
+msgstr "DNS"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:849
-msgid "Setup: Rulesets"
-msgstr "设置：规则集"
+#: htdocs/luci-static/resources/view/justclash/common.js:854 htdocs/luci-static/resources/view/justclash/pages/routing.js:297 htdocs/luci-static/resources/view/justclash/pages/routing.js:942 htdocs/luci-static/resources/view/justclash/pages/routing.js:1041 htdocs/luci-static/resources/view/justclash/pages/routing.js:1136
+msgid "Rulesets"
+msgstr "规则集"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:850
-msgid "Setup: Routing"
-msgstr "设置：路由"
+#: htdocs/luci-static/resources/view/justclash/common.js:855
+msgid "Routing"
+msgstr "路由"
 
-#: htdocs/luci-static/resources/view/justclash/common.js:851
-msgid "Setup: Inbounds"
-msgstr "设置：入站"
+#: htdocs/luci-static/resources/view/justclash/common.js:856
+msgid "Inbounds"
+msgstr "入站"
 
 #: htdocs/luci-static/resources/view/justclash/components/multiline_list.js:23 htdocs/luci-static/resources/view/justclash/lib/routing.js:40 htdocs/luci-static/resources/view/justclash/lib/routing.js:54
 #, javascript-format
@@ -642,7 +658,7 @@ msgstr "已添加 %d 个代理提供商。请检查并保存配置。"
 msgid "Fix existing form validation errors before importing."
 msgstr "导入前请修复当前表单中的验证错误。"
 
-#: htdocs/luci-static/resources/view/justclash/components/proxy_bulk_import.js:105 htdocs/luci-static/resources/view/justclash/lib/routing.js:288
+#: htdocs/luci-static/resources/view/justclash/components/proxy_bulk_import.js:105 htdocs/luci-static/resources/view/justclash/lib/routing.js:289
 msgid "Unable to add imported entries."
 msgstr "无法添加导入的条目。"
 
@@ -987,8 +1003,8 @@ msgid "Default nameservers:"
 msgstr "默认名称服务器:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/dns.js:49
-msgid "Default nameservers used at startup. Recommended to use UDP ones."
-msgstr "启动时使用的默认名称服务器。推荐使用 UDP 类型。"
+msgid "Bootstrap resolvers used to look up the hostnames of DNS upstreams."
+msgstr "用于解析上游 DNS 服务器主机名的引导解析器。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/dns.js:57
 msgid "Proxy nameservers:"
@@ -1003,8 +1019,8 @@ msgid "Direct nameservers:"
 msgstr "直连名称服务器:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/dns.js:67
-msgid "Direct nameservers used for DIRECT rules."
-msgstr "用于 DIRECT 规则的名称服务器。"
+msgid "Resolvers Mihomo uses to resolve or re-resolve destination hostnames for direct connections. JustClash applies the configured DNS policy to these lookups. Leave empty to use the regular DNS settings."
+msgstr "Mihomo 用于解析或重新解析直连目标主机名的 DNS 服务器。JustClash 会对这些查询应用已配置的 DNS 策略。留空时使用常规 DNS 设置。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/dns.js:75
 msgid "Nameservers:"
@@ -1043,54 +1059,46 @@ msgid "TTL for fake-IP DNS responses (in seconds)."
 msgstr "fake-IP DNS 响应的 TTL（单位：秒）。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/dns.js:113
-msgid "Force real IP geosites:"
-msgstr "强制真实 IP Geosite:"
-
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:114
-msgid "Enter Geosite categories that should return real IP addresses before fake-IP rules are applied. Real-IP exceptions can cause traffic to bypass Mihomo."
-msgstr "输入应在应用 fake-IP 规则前返回真实 IP 地址的 Geosite 类别。真实 IP 例外可能会让流量绕过 Mihomo。"
-
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:114 htdocs/luci-static/resources/view/justclash/pages/dns.js:126 htdocs/luci-static/resources/view/justclash/pages/dns.js:135 htdocs/luci-static/resources/view/justclash/pages/dns.js:151 htdocs/luci-static/resources/view/justclash/pages/proxy.js:220 htdocs/luci-static/resources/view/justclash/pages/proxy.js:232
-msgid "Enter one entry per line."
-msgstr "每行输入一条记录。"
-
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:120
 msgid "Force real IP rules:"
 msgstr "强制真实 IP 规则:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:121
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:114
 msgid "Entries that should resolve through real IP before fake-IP matches are applied; use plain suffixes like example.com. Changing these settings in Partial routing mode is not recommended: real-IP exceptions may cause traffic to bypass Mihomo."
 msgstr "应在应用 fake-IP 匹配前通过真实 IP 解析的条目；请使用简单的后缀，例如 example.com。不建议在 Partial routing 模式下更改这些设置：真实 IP 例外可能导致流量绕过 Mihomo。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:132
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:119 htdocs/luci-static/resources/view/justclash/pages/dns.js:128 htdocs/luci-static/resources/view/justclash/pages/dns.js:144 htdocs/luci-static/resources/view/justclash/pages/proxy.js:220 htdocs/luci-static/resources/view/justclash/pages/proxy.js:232
+msgid "Enter one entry per line."
+msgstr "每行输入一条记录。"
+
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:125
 msgid "Policies"
 msgstr "策略"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:134
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:127
 msgid "Nameserver policy:"
 msgstr "名称服务器策略:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:135
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:128
 msgid "Domain-specific DNS policy in the format domain/nameserver. Domain matchers may include +., *. or *."
 msgstr "特定域名的 DNS 策略，格式为 域名/名称服务器。域名匹配器可包含 +.、*. 或 *。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:143
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:136
 msgid "Hosts"
 msgstr "主机"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:145
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:138
 msgid "Use system hosts:"
 msgstr "使用系统 hosts:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:146
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:139
 msgid "Load DNS entries from the system hosts file when possible."
 msgstr "尽可能从系统 hosts 文件中加载 DNS 条目。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:150
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:143
 msgid "Hosts mapping:"
 msgstr "主机映射："
 
-#: htdocs/luci-static/resources/view/justclash/pages/dns.js:151
+#: htdocs/luci-static/resources/view/justclash/pages/dns.js:144
 msgid "Domain-specific IP mapping in the format domain/ip (example: cloudflare-dns.com/1.1.1.1)."
 msgstr "特定域名的 IP 映射，格式为 域名/IP（示例：cloudflare-dns.com/1.1.1.1）。"
 
@@ -1110,7 +1118,7 @@ msgstr "此端口已保留用于 JustClash DNS、TProxy 或 API 控制器。"
 msgid "This port is already assigned to another enabled inbound."
 msgstr "此端口已分配给另一个已启用的入站。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/inbounds.js:50 htdocs/luci-static/resources/view/justclash/pages/routing.js:152 htdocs/luci-static/resources/view/justclash/pages/routing.js:400 htdocs/luci-static/resources/view/justclash/pages/routing.js:747 htdocs/luci-static/resources/view/justclash/pages/routing.js:1043 htdocs/luci-static/resources/view/justclash/pages/status.js:39
+#: htdocs/luci-static/resources/view/justclash/pages/inbounds.js:50 htdocs/luci-static/resources/view/justclash/pages/routing.js:152 htdocs/luci-static/resources/view/justclash/pages/routing.js:400 htdocs/luci-static/resources/view/justclash/pages/routing.js:747 htdocs/luci-static/resources/view/justclash/pages/routing.js:1043 htdocs/luci-static/resources/view/justclash/pages/routing.js:1138 htdocs/luci-static/resources/view/justclash/pages/status.js:39
 msgid "Enabled"
 msgstr "启用"
 
@@ -1156,8 +1164,8 @@ msgid "Leave empty to allow connections without authentication. Use one user:pas
 msgstr "留空可允许无需身份验证的连接。每个账号填写一项用户名:密码。第一个冒号分隔字段，后续冒号属于密码。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/inbounds.js:120
-msgid "Choose an outbound, group, DIRECT, or By rules. Core traffic blocking rules are applied first."
-msgstr "选择出站、代理组、DIRECT 或按规则。首先应用核心流量阻止规则。"
+msgid "Choose an outbound, group, DIRECT, or By rules. The QUIC Drop in core rule runs first when enabled. A fixed inbound route is then checked before Block overrides and Direct overrides."
+msgstr "选择出站代理、代理组、DIRECT 或「按规则」。如果启用 QUIC「在核心中丢弃」，则先检查该规则，再检查入口的固定路由，最后检查优先拦截和优先直连规则。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/nodes.js:45
 msgid "Failed to load Mihomo proxy groups"
@@ -1285,8 +1293,8 @@ msgid "Unified delay:"
 msgstr "统一延迟 (Unified delay):"
 
 #: htdocs/luci-static/resources/view/justclash/pages/proxy.js:49
-msgid "Use the same delay value when checking response time, so test results stay more consistent."
-msgstr "在检查响应时间时使用相同的延迟值，这样测试结果会更加一致。"
+msgid "Measure proxy latency with less influence from connection handshakes."
+msgstr "测量代理延迟时，减小连接握手耗时的影响。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/proxy.js:53
 msgid "Try resolved IP addresses in parallel:"
@@ -1301,8 +1309,8 @@ msgid "User-Agent for downloads:"
 msgstr "下载的 User-Agent:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/proxy.js:59
-msgid "User-Agent sent when downloading external files such as subscriptions or rule lists. Select a preset or type your own. Choose \"Random\" to pick a different browser UA on every service start."
-msgstr "下载订阅或规则列表等外部文件时发送的 User-Agent。请选择预设或输入自定义值。选择“随机”可在每次服务启动时使用不同的浏览器 UA。"
+msgid "User-Agent sent when downloading external files such as subscriptions or rule lists. Select a preset or type your own. Choose \"Random\" to pick a browser User-Agent when the configuration is generated."
+msgstr "下载订阅或规则集等外部文件时发送的 User-Agent。可选择预设值或自行输入。选择「随机」会在生成配置时选取一个浏览器 User-Agent。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/proxy.js:65
 msgid "User-Agent cannot be empty."
@@ -1361,8 +1369,8 @@ msgid "Enable:"
 msgstr "启用:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/proxy.js:117
-msgid "Enable geodata features in rules."
-msgstr "在规则中启用地理数据功能。"
+msgid "Use the .dat format for GeoIP data and show Geosite and GeoIP rule fields on the Routing page."
+msgstr "使用 .dat 格式的 GeoIP 数据，并在「路由」页面显示 Geosite 和 GeoIP 规则选项。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/proxy.js:121
 msgid "Enable autoupdate:"
@@ -1670,11 +1678,7 @@ msgstr "Mihomo 应用于此代理的出站连接的可选 Linux fwmark。留空�
 msgid "Example: 0x10000000 (268435456) for zapret2 with FILTER_MARK=0x10000000 enabled."
 msgstr "示例：启用 FILTER_MARK=0x10000000 时，zapret2 使用 0x10000000（268435456）。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:297 htdocs/luci-static/resources/view/justclash/pages/routing.js:942 htdocs/luci-static/resources/view/justclash/pages/routing.js:1041
-msgid "Rulesets"
-msgstr "规则集"
-
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:299 htdocs/luci-static/resources/view/justclash/pages/routing.js:944 htdocs/luci-static/resources/view/justclash/pages/routing.js:1050
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:299 htdocs/luci-static/resources/view/justclash/pages/routing.js:944 htdocs/luci-static/resources/view/justclash/pages/routing.js:1050 htdocs/luci-static/resources/view/justclash/pages/routing.js:1144
 msgid "Use with rules:"
 msgstr "使用规则:"
 
@@ -1690,27 +1694,27 @@ msgstr "通过代理获取列表:"
 msgid "If selected, rule set lists will be updated through the proxy."
 msgstr "如果选中，将通过代理更新规则集列表。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:310 htdocs/luci-static/resources/view/justclash/pages/routing.js:955 htdocs/luci-static/resources/view/justclash/pages/routing.js:1070
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:310 htdocs/luci-static/resources/view/justclash/pages/routing.js:955 htdocs/luci-static/resources/view/justclash/pages/routing.js:1070 htdocs/luci-static/resources/view/justclash/pages/routing.js:1155
 msgid "List update interval:"
 msgstr "列表更新间隔:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:311 htdocs/luci-static/resources/view/justclash/pages/routing.js:956 htdocs/luci-static/resources/view/justclash/pages/routing.js:1071
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:311 htdocs/luci-static/resources/view/justclash/pages/routing.js:956 htdocs/luci-static/resources/view/justclash/pages/routing.js:1071 htdocs/luci-static/resources/view/justclash/pages/routing.js:1156
 msgid "How often remote lists should be checked for updates, in seconds. Presets show the equivalent duration in parentheses."
 msgstr "远程列表更新检查间隔以秒为单位。预设值会在括号中显示对应的易读时长。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:323 htdocs/luci-static/resources/view/justclash/pages/routing.js:529 htdocs/luci-static/resources/view/justclash/pages/routing.js:968 htdocs/luci-static/resources/view/justclash/pages/routing.js:1083
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:323 htdocs/luci-static/resources/view/justclash/pages/routing.js:529 htdocs/luci-static/resources/view/justclash/pages/routing.js:968 htdocs/luci-static/resources/view/justclash/pages/routing.js:1083 htdocs/luci-static/resources/view/justclash/pages/routing.js:1166
 msgid "Size limit:"
 msgstr "大小限制:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:324 htdocs/luci-static/resources/view/justclash/pages/routing.js:530 htdocs/luci-static/resources/view/justclash/pages/routing.js:969 htdocs/luci-static/resources/view/justclash/pages/routing.js:1084
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:324 htdocs/luci-static/resources/view/justclash/pages/routing.js:530 htdocs/luci-static/resources/view/justclash/pages/routing.js:969 htdocs/luci-static/resources/view/justclash/pages/routing.js:1084 htdocs/luci-static/resources/view/justclash/pages/routing.js:1167
 msgid "Maximum download size in bytes. Presets show the equivalent size in MiB in parentheses. Use 0 to disable the limit."
 msgstr "最大下载大小以字节为单位。预设值会在括号中显示对应的 MiB 大小。使用 0 可禁用限制。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:335 htdocs/luci-static/resources/view/justclash/pages/routing.js:980 htdocs/luci-static/resources/view/justclash/pages/routing.js:1095
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:335 htdocs/luci-static/resources/view/justclash/pages/routing.js:980 htdocs/luci-static/resources/view/justclash/pages/routing.js:1095 htdocs/luci-static/resources/view/justclash/pages/routing.js:1178
 msgid "Geodata rules"
 msgstr "地理数据规则"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:337 htdocs/luci-static/resources/view/justclash/pages/routing.js:982 htdocs/luci-static/resources/view/justclash/pages/routing.js:1097
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:337 htdocs/luci-static/resources/view/justclash/pages/routing.js:982 htdocs/luci-static/resources/view/justclash/pages/routing.js:1097 htdocs/luci-static/resources/view/justclash/pages/routing.js:1180
 msgid "Use with geosite:"
 msgstr "配合 geosite 使用:"
 
@@ -1718,7 +1722,7 @@ msgstr "配合 geosite 使用:"
 msgid "Select geosite lists whose matching domains should be routed through this proxy. Leave this empty when those lists are handled by proxy groups."
 msgstr "选择应通过此代理路由其匹配域名的 geosite 列表。如果这些列表由代理组处理，请留空。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:343 htdocs/luci-static/resources/view/justclash/pages/routing.js:988 htdocs/luci-static/resources/view/justclash/pages/routing.js:1103
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:343 htdocs/luci-static/resources/view/justclash/pages/routing.js:988 htdocs/luci-static/resources/view/justclash/pages/routing.js:1103 htdocs/luci-static/resources/view/justclash/pages/routing.js:1185
 msgid "Use with geoip:"
 msgstr "配合 geoip 使用:"
 
@@ -1726,11 +1730,11 @@ msgstr "配合 geoip 使用:"
 msgid "Select GeoIP lists whose matching networks should be routed through this proxy. Leave this empty when those lists are handled by proxy groups."
 msgstr "选择应通过此代理路由其匹配网络的 GeoIP 列表。如果这些列表由代理组处理，请留空。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:351 htdocs/luci-static/resources/view/justclash/pages/routing.js:996 htdocs/luci-static/resources/view/justclash/pages/routing.js:1111
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:351 htdocs/luci-static/resources/view/justclash/pages/routing.js:996 htdocs/luci-static/resources/view/justclash/pages/routing.js:1111 htdocs/luci-static/resources/view/justclash/pages/routing.js:1192
 msgid "Manual rules"
 msgstr "手动规则"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:353 htdocs/luci-static/resources/view/justclash/pages/routing.js:998 htdocs/luci-static/resources/view/justclash/pages/routing.js:1113
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:353 htdocs/luci-static/resources/view/justclash/pages/routing.js:998 htdocs/luci-static/resources/view/justclash/pages/routing.js:1113 htdocs/luci-static/resources/view/justclash/pages/routing.js:1194
 msgid "Domain suffix:"
 msgstr "域名后缀:"
 
@@ -1742,7 +1746,7 @@ msgstr "发往匹配此后缀的域名的流量将通过此代理（例如：goo
 msgid "Enter one suffix per line."
 msgstr "每行输入一个域名后缀。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:359 htdocs/luci-static/resources/view/justclash/pages/routing.js:1005
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:359 htdocs/luci-static/resources/view/justclash/pages/routing.js:1005 htdocs/luci-static/resources/view/justclash/pages/routing.js:1198
 msgid "IP CIDR:"
 msgstr "IP CIDR："
 
@@ -1750,7 +1754,7 @@ msgstr "IP CIDR："
 msgid "Traffic to this destination IP address or subnet will go through this proxy."
 msgstr "前往此目标 IP 地址或子网的流量将通过此代理。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:360 htdocs/luci-static/resources/view/justclash/pages/routing.js:366 htdocs/luci-static/resources/view/justclash/pages/routing.js:1006 htdocs/luci-static/resources/view/justclash/pages/routing.js:1013
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:360 htdocs/luci-static/resources/view/justclash/pages/routing.js:366 htdocs/luci-static/resources/view/justclash/pages/routing.js:1006 htdocs/luci-static/resources/view/justclash/pages/routing.js:1013 htdocs/luci-static/resources/view/justclash/pages/routing.js:1199
 msgid "Enter one CIDR per line."
 msgstr "每行输入一个 CIDR。"
 
@@ -1911,8 +1915,8 @@ msgid "User agent header:"
 msgstr "User Agent 请求头:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:596
-msgid "User-Agent header sent to the server with each proxy provider request. Select a preset or type your own. Choose \"Random\" to pick a different browser UA on every service start. Empty values use the Mihomo preset."
-msgstr "每次请求代理提供商时发送给服务器的 User-Agent 请求头。请选择预设或输入自定义值。选择“随机”可在每次服务启动时使用不同的浏览器 UA。留空则使用 Mihomo 预设。"
+msgid "User-Agent header sent with each proxy provider request. Select a preset or type your own. Choose \"Random\" to pick a browser User-Agent when the configuration is generated. Empty values use the Mihomo preset."
+msgstr "向代理提供者发送请求时使用的 User-Agent。可选择预设值或自行输入。选择「随机」会在生成配置时选取一个浏览器 User-Agent。留空时使用 Mihomo 预设值。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:613
 msgid "AGE private key:"
@@ -1951,8 +1955,8 @@ msgid "Only http:// or https:// URLs are allowed."
 msgstr "只允许 http:// 或 https:// URL。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:648
-msgid "URL for node availability check (required for proxy provider functionality)."
-msgstr "节点可用性检查 URL（代理提供商功能所必需）。"
+msgid "URL used to test provider nodes when Health check is enabled."
+msgstr "启用健康检查时，用于检测提供者节点的 URL。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:653 htdocs/luci-static/resources/view/justclash/pages/routing.js:830
 msgid "Check status:"
@@ -1974,9 +1978,13 @@ msgstr "健康检查间隔以秒为单位。预设值会在括号中显示对应
 msgid "Check timeout:"
 msgstr "检查超时:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:689 htdocs/luci-static/resources/view/justclash/pages/routing.js:882
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:689
 msgid "Timeout for each individual health check in milliseconds. Presets show the equivalent duration in seconds in parentheses."
 msgstr "每次健康检查的超时时间以毫秒为单位。预设值会在括号中显示对应的秒数。"
+
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:882
+msgid "Timeout in milliseconds for each group health check. It also sets the time window for counting connection failures."
+msgstr "每次组健康检查的超时时间（毫秒）。该值也决定统计连接失败次数的时间窗口。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:695 htdocs/luci-static/resources/view/justclash/pages/routing.js:902
 msgid "Lazy:"
@@ -2063,8 +2071,8 @@ msgid "List proxy providers whose nodes should be included in this group."
 msgstr "列出应将其节点包含在此组中的代理提供商。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:827
-msgid "URL for node availability check (required for proxy group functionality)."
-msgstr "节点可用性检查 URL（代理组功能所必需）。"
+msgid "URL used to test nodes listed directly in the group. Nodes imported from a provider use that provider's health check settings."
+msgstr "用于检测直接加入组内的节点的 URL。从提供者导入的节点使用该提供者的健康检查设置。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:855
 msgid "Tolerance:"
@@ -2087,8 +2095,8 @@ msgid "Max failed times:"
 msgstr "最大失败次数:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:896
-msgid "How many failed health checks are allowed before the node is treated as unavailable."
-msgstr "在节点被视为不可用之前允许进行多少次失败的健康检查。"
+msgid "Connection failure threshold that triggers an extra health check for the group."
+msgstr "组内连接失败次数达到此阈值时，Mihomo 会触发一次额外的健康检查。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:905
 msgid "Run group health checks only when needed instead of probing on every interval."
@@ -2127,12 +2135,12 @@ msgid "Traffic from this local IP address or subnet will go through the selected
 msgstr "来自此本地 IP 地址或子网的流量将通过选定的代理组。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:1031
-msgid "Block rules:"
-msgstr "拦截 (Block) 规则:"
+msgid "Block overrides:"
+msgstr "优先拦截规则:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:1032
-msgid "Block domains and destination IP ranges using rulesets or manual entries. Mihomo DNS handles domain blocking. IP blocks are checked after fixed inbound routes and before group and proxy rules."
-msgstr "使用规则集或手动条目屏蔽域名及目标 IP 地址段。域名由 Mihomo DNS 屏蔽。IP 屏蔽规则在固定入站路由之后、代理组和代理规则之前检查。"
+msgid "Block domains and destination IP ranges using rulesets or manual entries. Mihomo DNS handles domain blocking. IP blocks are checked after fixed inbound routes and before direct, group, and proxy rules."
+msgstr "使用规则集或手动条目屏蔽域名及目标 IP 地址段。域名由 Mihomo DNS 屏蔽。IP 屏蔽规则在固定入站路由之后、直连规则、代理组规则和代理规则之前检查。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:1045
 msgid "Enable or disable block rules."
@@ -2142,11 +2150,11 @@ msgstr "启用或禁用拦截规则。"
 msgid "Ready-made blocklists for ads and harmful sites. Matching traffic will be blocked. Choose the ones you want to use, or leave this empty."
 msgstr "预置的拦截列表，用于广告和有害网站。匹配的流量将被拦截。选择您想要使用的，或者留空。"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:1055
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:1055 htdocs/luci-static/resources/view/justclash/pages/routing.js:1066 htdocs/luci-static/resources/view/justclash/pages/routing.js:1152 htdocs/luci-static/resources/view/justclash/pages/routing.js:1163
 msgid "Download through:"
 msgstr "下载通过:"
 
-#: htdocs/luci-static/resources/view/justclash/pages/routing.js:1057
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:1067 htdocs/luci-static/resources/view/justclash/pages/routing.js:1164
 msgid "Choose which proxy or group should be used when downloading these lists from the internet."
 msgstr "选择从互联网下载这些列表时应使用的代理或组。"
 
@@ -2169,6 +2177,14 @@ msgstr "IPv4 CIDR:"
 #: htdocs/luci-static/resources/view/justclash/pages/routing.js:1121
 msgid "Traffic to this IPv4 address or subnet will be blocked (example: 1.1.1.1/32)."
 msgstr "发往此 IPv4 地址或子网的流量将被拦截（例如：1.1.1.1/32）。"
+
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:1128
+msgid "Direct overrides:"
+msgstr "优先直连规则:"
+
+#: htdocs/luci-static/resources/view/justclash/pages/routing.js:1129
+msgid "Send matching traffic through Mihomo's DIRECT action. These rules are checked after blocking and before group and proxy rules."
+msgstr "将匹配的流量交给 Mihomo 的 DIRECT 出站处理。这些规则在屏蔽规则之后、代理组和代理规则之前检查。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/rules.js:31
 msgid "Failed to load Mihomo rules"
@@ -2409,12 +2425,12 @@ msgid "Choose how many seconds to wait before the first service start after boot
 msgstr "选择在启动后首次启动服务之前等待的秒数。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:54
-msgid "Start time sync service:"
-msgstr "启动时间同步服务:"
+msgid "Sync system time at startup:"
+msgstr "启动时同步系统时间："
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:55
-msgid "Start the built-in ntpd daemon so the system clock stays correct for secure connections. Without correct time, secure downloads and API connections may fail."
-msgstr "启动内置的 ntpd 守护程序，以便系统时钟保持正确以进行安全连接。如果没有正确的时间，安全下载和 API 连接可能会失败。"
+msgid "Run the OpenWrt system ntpd once before starting Mihomo to synchronize the router clock."
+msgstr "启动 Mihomo 前运行一次 OpenWrt 的系统 ntpd，以同步路由器的时钟。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:60
 msgid "Storage"
@@ -2453,8 +2469,8 @@ msgid "Enable IPv6 support:"
 msgstr "启用 IPv6 支持："
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:82
-msgid "Allow Mihomo to process IPv6 traffic and resolve AAAA records via Fake-IP. If your WAN interface has no global IPv6 address at startup, this is silently ignored and the system operates in IPv4-only mode."
-msgstr "允许 Mihomo 处理 IPv6 流量并通过 Fake-IP 解析 AAAA 记录。如果启动时 WAN 接口没有全局 IPv6 地址，此设置将被静默忽略，系统会以仅 IPv4 模式运行。"
+msgid "Enable IPv6 traffic handling and AAAA resolution in Mihomo. When Create nftables is enabled, JustClash also sets up transparent interception for IPv6 traffic."
+msgstr "启用 Mihomo 的 IPv6 流量处理和 AAAA 记录解析。启用「创建 nftables 规则」时，JustClash 也会配置 IPv6 流量的透明代理。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:89
 msgid "Create nftables:"
@@ -2561,24 +2577,24 @@ msgid "Client DoT traffic:"
 msgstr "客户端 DoT 流量:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:198
-msgid "Choose how to handle DoT traffic from devices on your network. The selected mode decides whether this traffic is redirected or blocked."
-msgstr "选择如何处理来自网络上设备的 DoT 流量。所选模式决定了此流量是否被重定向或阻止。"
+msgid "By rules applies the usual traffic policy. Drop blocks client TCP traffic to the DoT port in nftables."
+msgstr "「按规则」使用常规流量策略。「丢弃」通过 nftables 阻止客户端发往 DoT 端口的 TCP 流量。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:207
 msgid "Client DoH traffic:"
 msgstr "客户端 DoH 流量:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:208
-msgid "Choose how to handle DoH traffic from devices on your network to well-known DoH IPs. The selected mode decides whether this traffic is redirected or blocked."
-msgstr "选择如何处理来自网络上设备发往知名 DoH IP 的 DoH 流量。所选模式决定了此流量是否被重定向或阻止。"
+msgid "By rules applies the usual traffic policy. Drop blocks client traffic to known DoH servers on the HTTPS port in nftables."
+msgstr "「按规则」使用常规流量策略。「丢弃」通过 nftables 阻止客户端发往已知 DoH 服务器 HTTPS 端口的流量。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:217
 msgid "Client DoQ traffic:"
 msgstr "客户端 DoQ 流量:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:218
-msgid "Choose how to handle DoQ traffic from devices on your network. The selected mode decides whether this traffic is redirected or blocked."
-msgstr "选择如何处理来自网络上设备的 DoQ 流量。所选模式决定了此流量是否被重定向或阻止。"
+msgid "By rules applies the usual traffic policy. Drop blocks client UDP traffic to DoQ ports in nftables."
+msgstr "「按规则」使用常规流量策略。「丢弃」通过 nftables 阻止客户端发往 DoQ 端口的 UDP 流量。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:227
 msgid "Client NTP traffic:"
@@ -2621,20 +2637,20 @@ msgid "Invalid schedule format. Use: 'minute hour day month weekday' (for exampl
 msgstr "无效计划格式。使用: '分 时 日 月 周' (例如: '0 3 * * 0')"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:266
-msgid "Update rules and databases automatically:"
-msgstr "自动更新规则和数据库:"
+msgid "Update built-in ruleset catalogs automatically:"
+msgstr "自动更新内置规则集目录："
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:267
-msgid "Update rules and databases on a schedule, for example once a week or once a day."
-msgstr "按计划更新规则和数据库，例如每周一次或每天一次。"
+msgid "Refresh the built-in routing and blocking ruleset catalogs on a schedule."
+msgstr "按计划更新内置的路由和拦截规则集目录。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:271
 msgid "Update schedule:"
 msgstr "更新计划:"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:277
-msgid "Use a simple five-field cron schedule to choose when rules and databases should update automatically. Each field accepts only * or one numeric value; lists, ranges, and steps are not supported."
-msgstr "使用简单的五字段 cron 计划选择规则和数据库自动更新的时间。每个字段仅接受 * 或一个数字值；不支持列表、范围和步长。"
+msgid "Use a five-field cron schedule to refresh the built-in ruleset catalogs. Enter * or one number in each field."
+msgstr "使用五字段 cron 表达式安排内置规则集目录的更新。每个字段可填写 * 或单个数字。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:282
 msgid "Enable scheduled work:"
@@ -2757,16 +2773,16 @@ msgid "HTTPS URL to download YACD-meta dashboard from. Leave empty to use the de
 msgstr "用于下载 YACD-meta 仪表板的 HTTPS URL。留空使用默认值。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:399
-msgid "Kernel limits"
-msgstr "内核限制"
+msgid "Kernel Environment"
+msgstr "内核环境变量"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:401
-msgid "GOMEMLIMIT (Memory limit):"
-msgstr "GOMEMLIMIT (内存限制):"
+msgid "GOMEMLIMIT (Soft memory limit):"
+msgstr "GOMEMLIMIT（内存软限制）："
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:405
-msgid "Limit the Go garbage collector memory usage (in MiB). Select a predefined limit or 0 to disable."
-msgstr "限制 Go 垃圾回收器的内存使用量 (以 MiB 为单位)。选择预定义限制或设置为 0 以禁用。"
+msgid "Set a soft limit in MiB for memory managed by Go. Use 0 for the runtime default."
+msgstr "以 MiB 为单位为 Go 管理的内存设置软限制。设为 0 时使用 Go 运行时的默认值。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:410
 msgid "GOGC (GC Target):"
@@ -2777,12 +2793,28 @@ msgid "Set the Go garbage collector target percentage. Lower values (e.g., 25 or
 msgstr "设置 Go 垃圾回收器的目标百分比。较低的值（例如 25 或 50）会减少 RAM 使用量，但会增加 CPU 负载。选择 0 使用默认值（100）。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:420
-msgid "GOMAXPROCS (CPU Threads):"
-msgstr "GOMAXPROCS（CPU 线程）："
+msgid "GOMAXPROCS (Parallel execution):"
+msgstr "GOMAXPROCS（并行执行）："
 
 #: htdocs/luci-static/resources/view/justclash/pages/service.js:424
-msgid "Limit the number of CPU threads Mihomo can use. Set to 1 or 2 on multi-core routers to leave CPU available for system routing. Select 0 for default (all cores)."
-msgstr "限制 Mihomo 可使用的 CPU 线程数。在多核路由器上设置为 1 或 2，以便为系统路由保留 CPU 资源。选择 0 使用默认值（所有核心）。"
+msgid "Limit the number of threads that can execute Go code simultaneously. Use 0 for automatic selection."
+msgstr "限制可同时执行 Go 代码的线程数。设为 0 时由 Go 运行时自动选择。"
+
+#: htdocs/luci-static/resources/view/justclash/pages/service.js:429
+msgid "Disable system CA:"
+msgstr "禁用系统 CA："
+
+#: htdocs/luci-static/resources/view/justclash/pages/service.js:430
+msgid "Skip OpenWrt's CA store for TLS verification. Mihomo can still use CA certificates built into the core."
+msgstr "验证 TLS 时跳过 OpenWrt 的 CA 存储。Mihomo 仍可使用内核内置的 CA 证书。"
+
+#: htdocs/luci-static/resources/view/justclash/pages/service.js:434
+msgid "Disable embedded CA:"
+msgstr "禁用内置 CA："
+
+#: htdocs/luci-static/resources/view/justclash/pages/service.js:435
+msgid "Skip adding Mihomo's built-in CA certificates to its TLS trust store."
+msgstr "不将 Mihomo 内置的 CA 证书添加到其 TLS 信任库。"
 
 #: htdocs/luci-static/resources/view/justclash/pages/service_logs.js:72
 msgid "Copy log"
@@ -2799,10 +2831,6 @@ msgstr "运行中"
 #: htdocs/luci-static/resources/view/justclash/pages/status.js:40
 msgid "Stopped"
 msgstr "已停止"
-
-#: htdocs/luci-static/resources/view/justclash/pages/status.js:88
-msgid "Service"
-msgstr "服务"
 
 #: htdocs/luci-static/resources/view/justclash/pages/status.js:90
 msgid "Start on boot"

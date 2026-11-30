@@ -4,6 +4,14 @@
 const DEFAULT_INTERVAL = 1000;
 const INTERVAL_OPTIONS = [250, 500, 1000, 2000, 5000];
 
+const bytesPerSecond = (current, previous, elapsedSeconds) => {
+    if (elapsedSeconds <= 0 || !Number.isFinite(current) || !Number.isFinite(previous) ||
+        previous < 0 || current < previous)
+        return null;
+
+    return Math.round((current - previous) / elapsedSeconds);
+};
+
 const normalizeFilterValue = (value) => String(value || "").trim().toLowerCase();
 
 const formatEndpoint = (address, port) => {
@@ -53,6 +61,7 @@ const formatIntervalLabel = (interval) => interval >= 1000
 return baseclass.extend({
     DEFAULT_INTERVAL,
     INTERVAL_OPTIONS,
+    bytesPerSecond,
     normalizeFilterValue,
     formatEndpoints,
     normalizeConnection,

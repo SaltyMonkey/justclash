@@ -46,7 +46,7 @@ return view.extend({
         s.tab(tabname, _("Nameservers"));
 
         o = s.taboption(tabname, form.DynamicList, "default_nameserver", _("Default nameservers:"));
-        o.description = _("Default nameservers used at startup. Recommended to use UDP ones.");
+        o.description = _("Bootstrap resolvers used to look up the hostnames of DNS upstreams.");
         o.rmempty = false;
         o.editable = true;
         o.validate = function (section_id, value) {
@@ -64,7 +64,7 @@ return view.extend({
         };
 
         o = s.taboption(tabname, form.DynamicList, "direct_nameserver", _("Direct nameservers:"));
-        o.description = _("Direct nameservers used for DIRECT rules.");
+        o.description = _("Resolvers Mihomo uses to resolve or re-resolve destination hostnames for direct connections. JustClash applies the configured DNS policy to these lookups. Leave empty to use the regular DNS settings.");
         o.rmempty = true;
         o.editable = true;
         o.validate = function (section_id, value) {
@@ -109,13 +109,6 @@ return view.extend({
         o.validate = function (section_id, value) {
             return common.validateIntegerRange(value, 1, 86400);
         };
-
-        o = s.taboption(tabname, multilineList.Value, "fake_ip_exclude_geosites", _("Force real IP geosites:"));
-        o.description = _("Enter Geosite categories that should return real IP addresses before fake-IP rules are applied. Real-IP exceptions can cause traffic to bypass Mihomo.") + " " + _("Enter one entry per line.");
-        o.rmempty = true;
-        o.retain = true;
-        o.editable = true;
-        o.optional = true;
 
         o = s.taboption(tabname, multilineList.Value, "fake_ip_exclude_domains", _("Force real IP rules:"));
         o.description = _("Entries that should resolve through real IP before fake-IP matches are applied; use plain suffixes like example.com. Changing these settings in Partial routing mode is not recommended: real-IP exceptions may cause traffic to bypass Mihomo.");

@@ -51,8 +51,8 @@ return view.extend({
         o.rmempty = false;
         o.description = _("Choose how many seconds to wait before the first service start after boot.");
 
-        o = s.taboption(tabname, form.Flag, "ntpd_start", _("Start time sync service:"));
-        o.description = _("Start the built-in ntpd daemon so the system clock stays correct for secure connections. Without correct time, secure downloads and API connections may fail.");
+        o = s.taboption(tabname, form.Flag, "ntpd_start", _("Sync system time at startup:"));
+        o.description = _("Run the OpenWrt system ntpd once before starting Mihomo to synchronize the router clock.");
         o.rmempty = false;
         o.default = primitives.FALSE;
 
@@ -79,9 +79,9 @@ return view.extend({
 
         o = s.taboption(tabname, form.Flag, "ipv6_enabled", _("Enable IPv6 support:"));
         o.description = _(
-            "Allow Mihomo to process IPv6 traffic and resolve AAAA records via Fake-IP. " +
-            "If your WAN interface has no global IPv6 address at startup, this is silently " +
-            "ignored and the system operates in IPv4-only mode."
+            "Enable IPv6 traffic handling and AAAA resolution in Mihomo. " +
+            "When Create nftables is enabled, JustClash also sets up " +
+            "transparent interception for IPv6 traffic."
         );
         o.default = primitives.FALSE;
         o.rmempty = false;
@@ -195,7 +195,7 @@ return view.extend({
         });
 
         o = s.taboption(tabname, form.ListValue, "nft_dot_mode", _("Client DoT traffic:"));
-        o.description = _("Choose how to handle DoT traffic from devices on your network. The selected mode decides whether this traffic is redirected or blocked.");
+        o.description = _("By rules applies the usual traffic policy. Drop blocks client TCP traffic to the DoT port in nftables.");
         o.depends("nft_apply_changes", primitives.TRUE);
         o.retain = true;
         o.rmempty = false;
@@ -205,7 +205,7 @@ return view.extend({
         });
 
         o = s.taboption(tabname, form.ListValue, "nft_doh_mode", _("Client DoH traffic:"));
-        o.description = _("Choose how to handle DoH traffic from devices on your network to well-known DoH IPs. The selected mode decides whether this traffic is redirected or blocked.");
+        o.description = _("By rules applies the usual traffic policy. Drop blocks client traffic to known DoH servers on the HTTPS port in nftables.");
         o.depends("nft_apply_changes", primitives.TRUE);
         o.retain = true;
         o.rmempty = false;
@@ -215,7 +215,7 @@ return view.extend({
         });
 
         o = s.taboption(tabname, form.ListValue, "nft_dot_quic_mode", _("Client DoQ traffic:"));
-        o.description = _("Choose how to handle DoQ traffic from devices on your network. The selected mode decides whether this traffic is redirected or blocked.");
+        o.description = _("By rules applies the usual traffic policy. Drop blocks client UDP traffic to DoQ ports in nftables.");
         o.depends("nft_apply_changes", primitives.TRUE);
         o.retain = true;
         o.rmempty = false;
@@ -263,8 +263,8 @@ return view.extend({
             return (common.isValidCronString(value)) ? true : _("Invalid schedule format. Use: 'minute hour day month weekday' (for example, '0 3 * * 0')");
         };
 
-        o = s.taboption(tabname, form.Flag, "mihomo_service_data_autoupdate", _("Update rules and databases automatically:"));
-        o.description = _("Update rules and databases on a schedule, for example once a week or once a day.");
+        o = s.taboption(tabname, form.Flag, "mihomo_service_data_autoupdate", _("Update built-in ruleset catalogs automatically:"));
+        o.description = _("Refresh the built-in routing and blocking ruleset catalogs on a schedule.");
         o.rmempty = false;
         o.default = primitives.FALSE;
 
@@ -274,7 +274,7 @@ return view.extend({
         o.rmempty = false;
         o.retain = true;
         o.depends("mihomo_service_data_autoupdate", primitives.TRUE);
-        o.description = _("Use a simple five-field cron schedule to choose when rules and databases should update automatically. Each field accepts only * or one numeric value; lists, ranges, and steps are not supported.");
+        o.description = _("Use a five-field cron schedule to refresh the built-in ruleset catalogs. Enter * or one number in each field.");
         o.validate = function (section_id, value) {
             return (common.isValidCronString(value)) ? true : _("Invalid schedule format. Use: 'minute hour day month weekday' (for example, '0 3 * * 0')");
         };
@@ -396,13 +396,13 @@ return view.extend({
         };
 
         tabname = "serviceresources_tab";
-        s.tab(tabname, _("Kernel limits"));
+        s.tab(tabname, _("Kernel Environment"));
 
-        o = s.taboption(tabname, form.Value, "mihomo_mem_limit", _("GOMEMLIMIT (Memory limit):"));
+        o = s.taboption(tabname, form.Value, "mihomo_mem_limit", _("GOMEMLIMIT (Soft memory limit):"));
         common.defaultGoMemLimitValues.forEach(item => {
             o.value(item.value, item.text);
         });
-        o.description = _("Limit the Go garbage collector memory usage (in MiB). Select a predefined limit or 0 to disable.");
+        o.description = _("Set a soft limit in MiB for memory managed by Go. Use 0 for the runtime default.");
         o.datatype = datatypes.UINTEGER;
         o.rmempty = false;
         o.default = common.defaultGoMemLimitValues[0].value;
@@ -417,14 +417,24 @@ return view.extend({
         o.rmempty = false;
         o.default = "50";
 
-        o = s.taboption(tabname, form.Value, "mihomo_gomaxprocs", _("GOMAXPROCS (CPU Threads):"));
+        o = s.taboption(tabname, form.Value, "mihomo_gomaxprocs", _("GOMAXPROCS (Parallel execution):"));
         common.defaultGoMaxProcsValues.forEach(item => {
             o.value(item.value, item.text);
         });
-        o.description = _("Limit the number of CPU threads Mihomo can use. Set to 1 or 2 on multi-core routers to leave CPU available for system routing. Select 0 for default (all cores).");
+        o.description = _("Limit the number of threads that can execute Go code simultaneously. Use 0 for automatic selection.");
         o.datatype = datatypes.UINTEGER;
         o.rmempty = false;
         o.default = common.defaultGoMaxProcsValues[0].value;
+
+        o = s.taboption(tabname, form.Flag, "mihomo_disable_system_ca", _("Disable system CA:"));
+        o.description = _("Skip OpenWrt's CA store for TLS verification. Mihomo can still use CA certificates built into the core.");
+        o.rmempty = false;
+        o.default = primitives.FALSE;
+
+        o = s.taboption(tabname, form.Flag, "mihomo_disable_embed_ca", _("Disable embedded CA:"));
+        o.description = _("Skip adding Mihomo's built-in CA certificates to its TLS trust store.");
+        o.rmempty = false;
+        o.default = primitives.FALSE;
 
         const style = E("style", {}, `
             .cbi-value[data-name="dnsmasq_apply_changes"] .cbi-value-title,

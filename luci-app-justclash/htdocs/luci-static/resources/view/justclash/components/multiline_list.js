@@ -4,7 +4,6 @@
 
 const MultilineList = form.TextValue.extend({
     rows: 12,
-    monospace: true,
     parseEntries(value) {
         return String(value || "").split(/[\r\n]+/).map(entry => entry.trim()).filter(Boolean);
     },

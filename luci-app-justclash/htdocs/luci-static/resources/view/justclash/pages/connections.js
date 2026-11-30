@@ -16,6 +16,27 @@ const setRowCloseButtonState = (button, isClosing) => {
     button.textContent = isClosing ? "…" : "×";
 };
 
+const formatTrafficPair = (upload, download, suffix = "") => {
+    const format = bytes => Number.isFinite(bytes) && bytes >= 0 ? common.formatBytes(bytes) + suffix : "—";
+    return [format(upload), format(download)];
+};
+
+const createTrafficCell = (label) => E("div", { class: "jc-c-metrics", "data-label": label }, [
+    E("span", { class: "jc-traffic-up" }, [E("span", { class: "jc-traffic-arrow" }, "↑ "), E("span")]),
+    E("span", { class: "jc-traffic-down" }, [E("span", { class: "jc-traffic-arrow" }, "↓ "), E("span")])
+]);
+
+const updateTrafficCell = (cell, values, previous) => {
+    values.forEach((value, index) => {
+        if (value === previous?.[index])
+            return;
+
+        const line = cell.childNodes[index];
+        line.childNodes[1].textContent = value;
+        line.title = line.textContent;
+    });
+};
+
 const showCloseAllConnectionsModal = (onConfirm) => {
     ui.showModal(_("Close all connections"), [
         E("p", _("Close all active connections?")),
@@ -63,6 +84,7 @@ return view.extend({
         let noConnectionsMsg = null;
         let visibilityChangeHandler = null;
         let beforeUnloadHandler = null;
+        let lastSnapshotAt = null;
 
         const connectionsData = new Map();
 
@@ -133,6 +155,8 @@ return view.extend({
             E("div", { class: "jc-c-proto" }, _("Proto")),
             E("div", { class: "jc-c-conn" }, _("Connection")),
             E("div", { class: "jc-c-host" }, _("Host/Sniff")),
+            E("div", {}, _("Speed")),
+            E("div", {}, _("Traffic")),
             E("div", { class: "jc-c-chains" }, _("Chains")),
             E("div", { class: "jc-c-rule" }, _("Rule")),
             E("div", { class: "jc-c-action" }, _("Action"))
@@ -264,6 +288,8 @@ return view.extend({
             row.appendChild(E("div", { class: "jc-c-src jc-show-mobile", "data-label": _("Source") }, ""));
             row.appendChild(E("div", { class: "jc-c-dest jc-show-mobile", "data-label": _("Destination") }, ""));
             row.appendChild(E("div", { class: "jc-c-host", "data-label": _("Host/Sniff") }, ""));
+            row.appendChild(createTrafficCell(_("Speed")));
+            row.appendChild(createTrafficCell(_("Traffic")));
             row.appendChild(E("div", { class: "jc-c-chains", "data-label": _("Chains") }, ""));
             row.appendChild(E("div", { class: "jc-c-rule", "data-label": _("Rule") }, ""));
             row.appendChild(E("div", { class: "jc-c-action jc-c-action-cell", "data-label": _("Action") }, [
@@ -294,21 +320,28 @@ return view.extend({
             return row;
         }
 
-        function updateRow(conn, appendTarget = table) {
+        function updateRow(conn, elapsedSeconds, appendTarget) {
             const key = conn.id;
             const metadata = conn.metadata || {};
             const connObj = connectionsModel.formatEndpoints(conn);
+            const previousData = connectionsData.get(key);
+            const previousDisplay = previousData?.display;
+            const previous = previousData?.raw;
             const display = {
                 network: String(metadata.network || ""),
                 src: connObj.src,
                 dest: connObj.dest,
                 host: [metadata.host, metadata.sniffHost].filter(Boolean).join(", "),
                 chains: conn.chains || [],
-                rule: conn.rulePayload || conn.rule || ""
+                rule: conn.rulePayload || conn.rule || "",
+                speed: formatTrafficPair(
+                    connectionsModel.bytesPerSecond(conn.upload, previous?.upload, elapsedSeconds),
+                    connectionsModel.bytesPerSecond(conn.download, previous?.download, elapsedSeconds),
+                    "/s"
+                ),
+                traffic: formatTrafficPair(conn.upload, conn.download)
             };
-            const previousData = connectionsData.get(key);
-            const previousDisplay = previousData?.display;
-            const previousMetadata = previousData?.raw.metadata || {};
+            const previousMetadata = previous?.metadata || {};
             const sameChains = previousDisplay &&
                 previousDisplay.chains.length === display.chains.length &&
                 previousDisplay.chains.every((chain, index) => chain === display.chains[index]);
@@ -327,16 +360,6 @@ return view.extend({
             });
             let row = rowMap.get(key);
 
-            // Traffic counters can tick without giving the badges another paint job.
-            if (row && previousDisplay &&
-                previousDisplay.network === display.network &&
-                previousDisplay.src === display.src &&
-                previousDisplay.dest === display.dest &&
-                previousDisplay.host === display.host &&
-                previousDisplay.rule === display.rule &&
-                sameChains)
-                return;
-
             if (!row) {
                 row = createRow(conn);
                 appendTarget.appendChild(row);
@@ -344,6 +367,18 @@ return view.extend({
             }
 
             const cells = row.childNodes;
+            updateTrafficCell(cells[5], display.speed, previousDisplay?.speed);
+            updateTrafficCell(cells[6], display.traffic, previousDisplay?.traffic);
+
+            // Traffic counters can tick without giving the badges another paint job.
+            if (previousDisplay &&
+                previousDisplay.network === display.network &&
+                previousDisplay.src === display.src &&
+                previousDisplay.dest === display.dest &&
+                previousDisplay.host === display.host &&
+                previousDisplay.rule === display.rule &&
+                sameChains)
+                return;
 
             const protoSpan = E("span", {
                 class: "jc-badge-proto " + display.network.toLowerCase()
@@ -365,7 +400,7 @@ return view.extend({
                     class: isLast ? "jc-badge-builtin jc-badge-chain-last" : "jc-badge-builtin jc-badge-chain"
                 }, chainItem));
             });
-            cells[5].replaceChildren(...chainNodes);
+            cells[7].replaceChildren(...chainNodes);
 
             const ruleNodes = [];
             const ruleText = display.rule;
@@ -374,7 +409,7 @@ return view.extend({
                     class: "jc-badge-rule"
                 }, ruleText));
             }
-            cells[6].replaceChildren(...ruleNodes);
+            cells[8].replaceChildren(...ruleNodes);
         }
 
         const updateEmptyState = () => {
@@ -443,6 +478,9 @@ return view.extend({
             try {
                 const data = JSON.parse(event.data);
                 const conns = Array.isArray(data.connections) ? data.connections : [];
+                const snapshotAt = performance.now();
+                const elapsedSeconds = lastSnapshotAt === null ? 0 : (snapshotAt - lastSnapshotAt) / 1000;
+                lastSnapshotAt = snapshotAt;
                 const seenKeys = new Set();
                 const fragment = document.createDocumentFragment();
 
@@ -451,7 +489,7 @@ return view.extend({
                         continue;
 
                     seenKeys.add(conn.id);
-                    updateRow(conn, fragment);
+                    updateRow(conn, elapsedSeconds, fragment);
                 }
 
                 for (const key of rowMap.keys()) {
@@ -479,6 +517,7 @@ return view.extend({
                     token: result.token,
                     interval: currentInterval,
                     containerCheck: () => document.body.contains(table),
+                    onOpen: () => { lastSnapshotAt = null; },
                     onMessage: guard(handleConnectionsMessage)
                 })
         });
@@ -537,9 +576,9 @@ return view.extend({
         }
 
         const style = E("style", {}, `
-            .jc-table{display:flex;flex-direction:column;width:100%;font-size:0.9em;border:1px solid var(--border-color-medium, #d9d9d9);border-radius:0.5rem;overflow:hidden;background-color:var(--background-color-low, #fff);margin-bottom:1rem;}
+            .jc-table{display:flex;flex-direction:column;width:100%;border:1px solid var(--border-color-medium, #d9d9d9);border-radius:0.5rem;overflow:hidden;background-color:var(--background-color-low, #fff);margin-bottom:1rem;}
             :root[data-darkmode="true"] .jc-table{background-color:var(--background-color-low, rgba(0,0,0,.1));}
-            .jc-flex-header,.jc-flex-row{display:grid;grid-template-columns:4rem minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 0.6fr) 3rem;align-items:center;}
+            .jc-flex-header,.jc-flex-row{display:grid;grid-template-columns:4rem minmax(0, 1.5fr) minmax(0, 1.5fr) clamp(5.5rem, 12%, 7rem) clamp(5rem, 10%, 6.25rem) minmax(0, 0.7fr) minmax(5rem, 0.7fr) 3rem;align-items:center;}
             .jc-connections-actions,.jc-connections-filters,.jc-interval-control,.jc-c-action{display:flex;align-items:center;}
             .jc-flex-header{border-bottom:1px solid var(--border-color-medium, #d9d9d9);font-weight:bold;background-color:var(--background-color-medium, #f6f6f6);padding:0.25rem 0.9375rem;}
             .jc-flex-row{padding:0.1875rem 0.9375rem;border-bottom:1px solid transparent;transition:background-color .15s ease;}
@@ -554,6 +593,10 @@ return view.extend({
             .jc-interval-select{width:auto;min-width:11.25rem;margin:0;}
             .jc-filter-input{flex:1 1 11.25rem;min-width:10rem;margin:0;}
             .jc-flex-header > div, .jc-flex-row > div { min-width: 0; word-break: break-all; }
+            .jc-c-metrics > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; word-break: normal; font-variant-numeric: tabular-nums; }
+            .jc-c-metrics .jc-traffic-arrow { font-weight: 700; opacity: 0.85; }
+            .jc-c-metrics .jc-traffic-up .jc-traffic-arrow { color: var(--error-color-medium, #f44336); }
+            .jc-c-metrics .jc-traffic-down .jc-traffic-arrow { color: var(--success-color-medium, #2f9e44); }
             .jc-c-action{justify-content:flex-end;}
             .jc-c-action-cell{padding-right:0.25rem;}
             .jc-connection-close{appearance:none;background:none;border:1px solid var(--border-color-medium, #d9d9d9);border-radius:0.375rem;min-width:1.75rem;width:1.75rem;height:1.75rem;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:1.1em;font-weight:700;line-height:1;color:var(--error-color-medium, #f44336);cursor:pointer;transition:background-color .15s ease, border-color .15s ease;}
@@ -562,7 +605,7 @@ return view.extend({
             .jc-connection-close:disabled{opacity:.4;cursor:default;}
             .jc-show-mobile{display:none;}
             .jc-hidden-row{display:none !important;}
-            .jc-modal-pre{max-height:28rem;overflow:auto;font-weight:normal;font-family:ui-monospace,monospace;}
+            .jc-modal-pre{max-height:28rem;overflow:auto;font-weight:normal;font-family:inherit;}
             .jc-modal-actions{text-align:right;margin-top:0.625rem;}
             .jc-modal-actions .cbi-button+.cbi-button{margin-left:0.3125rem;}
             :root[data-darkmode="true"] .jc-actions-wrap{border-color:var(--border-color-medium, rgba(255,255,255,.08));background:var(--background-color-high, rgba(255,255,255,.04));}
@@ -578,23 +621,23 @@ return view.extend({
             :root[data-darkmode="true"] .jc-badge-builtin.jc-badge-chain{background-color:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);}
             :root[data-darkmode="true"] .jc-badge-builtin.jc-badge-chain-last{background-color:color-mix(in srgb, var(--primary-color-medium, #689fff) 20%, transparent);color:var(--primary-color-medium, #689fff);border-color:color-mix(in srgb, var(--primary-color-medium, #689fff) 35%, transparent);}
             :root[data-darkmode="true"] .jc-chain-arrow{color:rgba(255,255,255,.5);}
-            @media (max-width:56rem){
+            @media (max-width:58rem){
                 .jc-table{font-size:1em;}
                 .jc-flex-header{display:none;}
-                .jc-flex-row{display:flex;flex-direction:column;align-items:flex-start;padding:1rem;border-bottom:1px solid var(--border-color-medium, #d9d9d9);}
+                .jc-flex-row{grid-template-columns:repeat(2, minmax(0, 1fr));align-items:start;gap:0.4rem 0.75rem;padding:0.5rem 0.625rem;border-bottom:1px solid var(--border-color-medium, #d9d9d9);}
                 .jc-flex-row:last-child{border-bottom:none;}
-                .jc-flex-row>div{display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:none;white-space:normal;padding:0;margin-bottom:0.625rem;}
-                .jc-flex-row>div:last-child{margin-bottom:0;}
-                .jc-flex-row>div::before{content:attr(data-label);font-size:0.8em;font-weight:bold;color:var(--text-color-medium, #888);margin-bottom:0.25rem;text-transform:uppercase;display:inline-block;}
-                .jc-flex-row>.jc-c-action{align-items:flex-end;margin-top:0.3125rem;margin-bottom:0;}
+                .jc-flex-row>div{display:flex;flex-direction:column;align-items:flex-start;padding:0;}
+                .jc-flex-row>div::before{content:attr(data-label);font-weight:bold;color:var(--text-color-medium, #888);line-height:1.15;margin-bottom:0.25rem;text-transform:uppercase;display:inline-block;}
+                .jc-flex-row>.jc-c-proto,.jc-flex-row>.jc-c-host,.jc-flex-row>.jc-c-action{grid-column:1/-1;}
+                .jc-flex-row>.jc-c-proto{flex-direction:row;align-items:center;gap:0.4rem;}
+                .jc-flex-row>.jc-c-proto::before{margin-bottom:0;}
+                .jc-flex-row>.jc-c-chains,.jc-flex-row>.jc-c-chains::before{display:block;}
                 .jc-flex-row>.jc-c-action::before{display:none;}
                 .jc-connections-actions{justify-content:flex-start;}
                 .jc-connections-filters{justify-content:stretch;}
                 .jc-hide-mobile{display:none !important;}
                 .jc-show-mobile{display:flex !important;}
-                .jc-c-proto,.jc-c-host,.jc-c-chains,.jc-c-rule,.jc-c-action{flex:auto;max-width:none;}
-                .jc-c-action-cell{padding-right:0;}
-                .jc-connection-close{margin-top:0.25rem;}
+                .jc-connection-close{box-sizing:border-box;width:100%;}
                 .jc-filter-input{min-width:100%;}
             }
         `);

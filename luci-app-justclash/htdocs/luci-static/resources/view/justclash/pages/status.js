@@ -473,7 +473,7 @@ return view.extend({
             .jc-button-content { justify-content:center; gap:0.45em; vertical-align:middle; }
             .jc-modal-warning, .jc-modal-warning-text { color:var(--error-color-medium); }
             .jc-modal-warning-text, .jc-modal-actions { margin-top:1em; }
-            .jc-modal-pre { max-height:28rem; overflow:auto; font-weight:normal; font-family:ui-monospace,monospace; }
+            .jc-modal-pre { max-height:28rem; overflow:auto; font-weight:normal; font-family:inherit; }
             .jc-modal-actions { text-align:right; }
             :root[data-darkmode="true"] .jc-card,
             :root[data-darkmode="true"] .jc-actions-wrap { border-color:var(--border-color-medium, rgba(255,255,255,0.08)); background:var(--background-color-high, rgba(255,255,255,0.04)); }

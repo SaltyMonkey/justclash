@@ -31,9 +31,24 @@
             }
         }
     },
-    "admin/services/justclash/nodes": {
-        "title": "Nodes",
+    "admin/services/justclash/monitor": {
+        "title": "Monitor",
         "order": 20,
+        "action": {
+            "type": "firstchild"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/monitor/nodes": {
+        "title": "Nodes",
+        "order": 10,
         "action": {
             "type": "view",
             "path": "justclash/pages/nodes"
@@ -47,73 +62,9 @@
             }
         }
     },
-    "admin/services/justclash/rules": {
-        "title": "Rules",
-        "order": 25,
-        "action": {
-            "type": "view",
-            "path": "justclash/pages/rules"
-        },
-        "depends": {
-            "acl": [
-                "luci-app-justclash"
-            ],
-            "uci": {
-                "justclash": true
-            }
-        }
-    },
-    "admin/services/justclash/rule_providers": {
-        "title": "Rule Providers",
-        "order": 26,
-        "action": {
-            "type": "view",
-            "path": "justclash/pages/rule_providers"
-        },
-        "depends": {
-            "acl": [
-                "luci-app-justclash"
-            ],
-            "uci": {
-                "justclash": true
-            }
-        }
-    },
-    "admin/services/justclash/service_logs": {
-        "title": "Service logs",
-        "order": 30,
-        "action": {
-            "type": "view",
-            "path": "justclash/pages/service_logs"
-        },
-        "depends": {
-            "acl": [
-                "luci-app-justclash"
-            ],
-            "uci": {
-                "justclash": true
-            }
-        }
-    },
-    "admin/services/justclash/realtime_logs": {
-        "title": "Realtime logs",
-        "order": 40,
-        "action": {
-            "type": "view",
-            "path": "justclash/pages/realtime_logs"
-        },
-        "depends": {
-            "acl": [
-                "luci-app-justclash"
-            ],
-            "uci": {
-                "justclash": true
-            }
-        }
-    },
-    "admin/services/justclash/connections": {
+    "admin/services/justclash/monitor/connections": {
         "title": "Connections",
-        "order": 50,
+        "order": 20,
         "action": {
             "type": "view",
             "path": "justclash/pages/connections"
@@ -127,12 +78,12 @@
             }
         }
     },
-    "admin/services/justclash/rulesets": {
-        "title": "Setup: Rulesets",
-        "order": 80,
+    "admin/services/justclash/monitor/rules": {
+        "title": "Rules",
+        "order": 30,
         "action": {
             "type": "view",
-            "path": "justclash/pages/rulesets"
+            "path": "justclash/pages/rules"
         },
         "depends": {
             "acl": [
@@ -143,12 +94,12 @@
             }
         }
     },
-    "admin/services/justclash/routes": {
-        "title": "Setup: Routing",
-        "order": 90,
+    "admin/services/justclash/monitor/rule_providers": {
+        "title": "Rule Providers",
+        "order": 40,
         "action": {
             "type": "view",
-            "path": "justclash/pages/routing"
+            "path": "justclash/pages/rule_providers"
         },
         "depends": {
             "acl": [
@@ -159,9 +110,71 @@
             }
         }
     },
-    "admin/services/justclash/service": {
-        "title": "Setup: Service",
+    "admin/services/justclash/logs": {
+        "title": "Logs",
+        "order": 30,
+        "action": {
+            "type": "firstchild"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/logs/service_logs": {
+        "title": "Service logs",
+        "order": 10,
+        "action": {
+            "type": "view",
+            "path": "justclash/pages/service_logs"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/logs/realtime_logs": {
+        "title": "Realtime logs",
+        "order": 20,
+        "action": {
+            "type": "view",
+            "path": "justclash/pages/realtime_logs"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/setup": {
+        "title": "Setup",
         "order": 60,
+        "action": {
+            "type": "firstchild"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/setup/service": {
+        "title": "Service",
+        "order": 10,
         "action": {
             "type": "view",
             "path": "justclash/pages/service"
@@ -175,9 +188,9 @@
             }
         }
     },
-    "admin/services/justclash/proxy": {
-        "title": "Setup: Proxy",
-        "order": 70,
+    "admin/services/justclash/setup/proxy": {
+        "title": "Proxy",
+        "order": 20,
         "action": {
             "type": "view",
             "path": "justclash/pages/proxy"
@@ -191,9 +204,9 @@
             }
         }
     },
-    "admin/services/justclash/dns": {
-        "title": "Setup: DNS",
-        "order": 75,
+    "admin/services/justclash/setup/dns": {
+        "title": "DNS",
+        "order": 30,
         "action": {
             "type": "view",
             "path": "justclash/pages/dns"
@@ -207,9 +220,41 @@
             }
         }
     },
-    "admin/services/justclash/inbounds": {
-        "title": "Setup: Inbounds",
-        "order": 95,
+    "admin/services/justclash/setup/routes": {
+        "title": "Routing",
+        "order": 40,
+        "action": {
+            "type": "view",
+            "path": "justclash/pages/routing"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/setup/rulesets": {
+        "title": "Rulesets",
+        "order": 50,
+        "action": {
+            "type": "view",
+            "path": "justclash/pages/rulesets"
+        },
+        "depends": {
+            "acl": [
+                "luci-app-justclash"
+            ],
+            "uci": {
+                "justclash": true
+            }
+        }
+    },
+    "admin/services/justclash/setup/inbounds": {
+        "title": "Inbounds",
+        "order": 60,
         "action": {
             "type": "view",
             "path": "justclash/pages/inbounds"

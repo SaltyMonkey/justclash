@@ -117,7 +117,7 @@ return view.extend({
         };
 
         o = s.option(form.Value, "exit_rule", _("Send traffic to:"));
-        o.description = _("Choose an outbound, group, DIRECT, or By rules. Core traffic blocking rules are applied first.");
+        o.description = _("Choose an outbound, group, DIRECT, or By rules. The QUIC Drop in core rule runs first when enabled. A fixed inbound route is then checked before Block overrides and Direct overrides.");
         o.default = "BY RULES";
         o.rmempty = false;
         o.modalonly = true;

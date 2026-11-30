@@ -49,7 +49,7 @@ const create = ({ map, configName, providerDefaults, replaceForm, notificationTi
             class: "cbi-input-textarea",
             rows: BULK_IMPORT_ROWS,
             spellcheck: "false",
-            style: "box-sizing:border-box;width:100%;min-height:18rem;font-family:ui-monospace,monospace;",
+            style: "box-sizing:border-box;width:100%;min-height:18rem;font-family:inherit;",
             placeholder: format.placeholder || ""
         });
         const errorNode = E("div", {

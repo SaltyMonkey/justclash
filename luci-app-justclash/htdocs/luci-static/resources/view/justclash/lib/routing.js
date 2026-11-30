@@ -168,7 +168,7 @@ const resetInboundReferences = (configName, name) => {
 };
 
 const resetDownloadReferences = (configName, name) => {
-    ["proxy_provider", "block_rules"].forEach((type) => {
+    ["proxy_provider", "block_rules", "direct_rules"].forEach((type) => {
         uci.sections(configName, type).forEach((section) => {
             if (section.proxy === name)
                 uci.set(configName, section[".name"], "proxy", common.endRuleOptions[0].value);
@@ -247,6 +247,7 @@ const renameRoutingReferences = (configName, sectionType, name, replacement) => 
         proxies: ["dialer_proxy"],
         proxy_provider: ["proxy", "override_dialer_proxy"],
         block_rules: ["proxy"],
+        direct_rules: ["proxy"],
         inbound: ["exit_rule"]
     };
     Object.entries(references).forEach(([type, options]) => {

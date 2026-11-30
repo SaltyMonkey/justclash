@@ -346,12 +346,13 @@ return baseclass.extend({
             containerCheck
         });
     },
-    createConnectionsWebSocket({ token, interval, onMessage, containerCheck }) {
+    createConnectionsWebSocket({ token, interval, onMessage, onOpen, containerCheck }) {
         return this.createWebSocket({
             path: this.paths.connections,
             token,
             searchParams: { interval },
             onMessage,
+            onOpen,
             containerCheck
         });
     },
