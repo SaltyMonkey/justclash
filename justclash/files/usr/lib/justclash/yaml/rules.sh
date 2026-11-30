@@ -233,6 +233,65 @@ template_ruleset_file() {
     OUT_TEMPLATE="{$out}"
 }
 
+handle_direct_rule_section() {
+    local enabled="$1" enabled_list="$2" download_proxy="$3" list_update_interval="$4"
+    local size_limit="$5" enabled_geosite_list="$6" additional_domain_direct="$7"
+    local additional_destip_direct="$8" enabled_geoip_list="$9"
+    local rules_array="" selected_rulesets="" fake_ip_rules=""
+    local rules_fragment ip_cidr route_entry escaped_entry
+
+    if [ "$enabled" -ne 1 ]; then
+        OUT_RULES="[]"
+        OUT_RULESETS="{}"
+        OUT_FAKE_IP_RULES="[]"
+        return
+    fi
+
+    # --- 1. Domain-based Direct Rules ---
+    if [ -n "$enabled_list" ]; then
+        build_builtin_rules_bundle "$enabled_list" "DIRECT" "$download_proxy" "$list_update_interval" "$size_limit"
+        selected_rulesets="$OUT_BUNDLE_RULESETS"
+        fake_ip_rules="$OUT_BUNDLE_FAKEIPRULES"
+    fi
+
+    for route_entry in $additional_domain_direct; do
+        escaped_entry=$(str_json_escape "$route_entry")
+        rules_array="${rules_array:+$rules_array,}\"DOMAIN-SUFFIX,$escaped_entry,DIRECT\""
+        case "$GLOBAL_FAKE_IP_EXCLUDE_DOMAINS" in
+        *" $route_entry "*) ;;
+        *) fake_ip_rules="${fake_ip_rules:+$fake_ip_rules,}\"DOMAIN-SUFFIX,$escaped_entry,fake-ip\"" ;;
+        esac
+    done
+
+    for route_entry in $enabled_geosite_list; do
+        escaped_entry=$(str_json_escape "$route_entry")
+        rules_array="${rules_array:+$rules_array,}\"GEOSITE,$escaped_entry,DIRECT\""
+        fake_ip_rules="${fake_ip_rules:+$fake_ip_rules,}\"GEOSITE,$escaped_entry,fake-ip\""
+    done
+
+    if [ -n "$enabled_list" ] && [ -n "$OUT_BUNDLE_RULES" ]; then
+        rules_array="${rules_array:+$rules_array,}$OUT_BUNDLE_RULES"
+    fi
+
+    # --- 2. IP-based Destination Rules (at the bottom) ---
+    for ip_cidr in $additional_destip_direct; do
+        _STATIC_IPS_BUFFER="${_STATIC_IPS_BUFFER:+$_STATIC_IPS_BUFFER$NL}$ip_cidr"
+    done
+    rules_fragment=$(build_manual_rules_array "$additional_destip_direct" "IP-CIDR" "DIRECT" "no-resolve")
+    [ -n "$rules_fragment" ] && rules_array="${rules_array:+$rules_array,}$rules_fragment"
+
+    rules_fragment=$(build_manual_rules_array "$enabled_geoip_list" "GEOIP" "DIRECT" "no-resolve")
+    [ -n "$rules_fragment" ] && rules_array="${rules_array:+$rules_array,}$rules_fragment"
+
+    if [ -n "$enabled_list" ] && [ -n "$OUT_BUNDLE_IP_RULES" ]; then
+        rules_array="${rules_array:+$rules_array,}$OUT_BUNDLE_IP_RULES"
+    fi
+
+    OUT_RULES="[${rules_array:-}]"
+    OUT_RULESETS="{${selected_rulesets:-}}"
+    OUT_FAKE_IP_RULES="[${fake_ip_rules:-}]"
+}
+
 handle_block_rule_section() {
     local enabled="$1" enabled_blocklist="$2" download_proxy="$3" list_update_interval="$4"
     local size_limit="$5" route_entries="$6" additional_domain_blockroute="$7"
