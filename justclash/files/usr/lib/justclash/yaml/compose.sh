@@ -64,9 +64,8 @@ yaml_nameserver_policy_build() {
 }
 
 yaml_fake_ip_filter_build() {
-    printf '[%s,%s,%s,%s]\n' "$1" "$2" "$3" "$4" |
-        jq --indent 4 \
-        '
+    printf '%s\n' "$@" |
+        jq --slurp --indent 4 '
         (add + ["MATCH,real-ip"]) | reduce .[] as $item (
             {seen: {}, items: []};
             if (.seen | has($item)) then
@@ -80,11 +79,11 @@ yaml_fake_ip_filter_build() {
 }
 
 yaml_rule_providers_merge() {
-    printf '[%s,%s,%s]\n' "$1" "$2" "$3" |
-        jq 'reduce .[] as $item ({}; . * $item)'
+    printf '%s\n' "$@" |
+        jq --slurp 'reduce .[] as $item ({}; . * $item)'
 }
 
 yaml_rules_merge() {
-    printf '[%s,%s,%s,%s,%s]\n' "$1" "$2" "$3" "$4" "$5" |
-        jq 'add | map(select(length > 0)) + ["MATCH,DIRECT"]'
+    printf '%s\n' "$@" |
+        jq --slurp 'add | map(select(length > 0)) + ["MATCH,DIRECT"]'
 }
