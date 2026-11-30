@@ -1,7 +1,7 @@
 #!/bin/ash
 # shellcheck shell=dash
 # Per-section renderers append to dynamically scoped build state owned by core_generate_yaml().
-# Reads GLOBAL_FAKE_IP_EXCLUDE_DOMAINS/GEOSITES and OUT_BUNDLE_* from rules.sh.
+# Reads GLOBAL_FAKE_IP_EXCLUDE_DOMAINS and OUT_BUNDLE_*.
 # Appends source/destination CIDR lines to _STATIC_SOURCE_IPS_BUFFER/_STATIC_IPS_BUFFER;
 # build_builtin_rules_bundle() also appends to _IPCIDR_RULESETS_BUFFER.
 # The caller persists these buffers as ACTIVE_* sidecar files for nftables.
@@ -105,10 +105,7 @@ yaml_proxy_append() {
         [ -n "$route_entry" ] && {
             generated_rule="GEOSITE,$route_entry,$name"
             OUT_RULES="${OUT_RULES:+$OUT_RULES,}\"$generated_rule\""
-            case "$GLOBAL_FAKE_IP_EXCLUDE_GEOSITES" in
-            *" $route_entry "*) ;;
-            *) OUT_FAKE_IP_RULES="${OUT_FAKE_IP_RULES:+$OUT_FAKE_IP_RULES,}\"GEOSITE,$route_entry,fake-ip\"" ;;
-            esac
+            OUT_FAKE_IP_RULES="${OUT_FAKE_IP_RULES:+$OUT_FAKE_IP_RULES,}\"GEOSITE,$route_entry,fake-ip\""
         }
     done
 
