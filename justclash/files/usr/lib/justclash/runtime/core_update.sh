@@ -196,12 +196,15 @@ core_download() {
     return 0
 }
 
+# The check action reports installed and available versions. The default
+# update action uses the same metadata to install a different version.
 # Propagates core_download() and core_binary_remove() operation statuses,
 # and returns 1 for source/version metadata errors,
 # 7 for unavailable checksum metadata, 8 for an unsupported architecture.
 core_update_run() {
     local source_type="$1" custom_url="$2" channel="$3" repository="$4"
     local core_workdir="$5" core_path="$6" no_data_string="$7"
+    local action="${8:-update}"
     local current_version latest_version version_url
     local arch os_arch rc expected_sha256
 
@@ -231,6 +234,13 @@ core_update_run() {
     }
 
     current_version=$(core_info_mihomo "$core_path" "$no_data_string")
+
+    if [ "$action" = check ]; then
+        # The rpcd core_check method parses these labels.
+        printf 'Installed Mihomo version: %s\nAvailable Mihomo version: %s\n' \
+            "${current_version:-$no_data_string}" "$latest_version"
+        return 0
+    fi
 
     if [ "$current_version" = "$no_data_string" ] || [ -z "$current_version" ]; then
         log warn "Mihomo is not installed. Installing version $latest_version."
