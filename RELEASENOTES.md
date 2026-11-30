@@ -1,3 +1,85 @@
+## [0.160.0_rc1] - 29112026
+
+This release groups the LuCI navigation, brings back direct routing overrides,
+simplifies real-IP exclusions, and updates the online installer.
+
+### Routing and Health Checks
+
+- **Setup → Routing → Direct overrides** sends matching traffic through
+  Mihomo's built-in `DIRECT` action. It accepts routing rulesets, domain
+  suffixes, destination CIDRs, and Geosite or GeoIP categories. Address-based
+  **Block overrides** take precedence over **Direct overrides**, which run
+  before group and individual outbound rules. Upgrades create an empty
+  `direct_rules` section when it is missing.
+  [Routing guide](info/guides/routing.md#direct-rules)
+- Added **Time rotation (Custom)** to **Group strategy** for load-balancing
+  groups. **Least connections** is also marked **(Custom)**. Both options
+  require a core build that supports the selected strategy.
+  [Load-balance strategies](info/reference/uci.md#load-balance-strategies)
+- Added YouTube's `/generate_204` to **Nodes → Test URL** and to the health-check
+  URL presets for groups and providers.
+
+### LuCI
+
+- JustClash opens on **Status**. **Monitor** contains Nodes, Connections, Rules,
+  and Rule Providers. **Logs** contains Service logs and Realtime logs.
+  **Setup** contains Service, Proxy, DNS, Routing, Rulesets, and Inbounds.
+  Update bookmarks for pages moved into these groups.
+  [LuCI pages](info/troubleshooting/luci.md)
+- **Monitor → Connections** shows upload and download per connection in two new
+  columns. **Speed** shows the rate between snapshots. **Traffic** shows the
+  cumulative volume. Both columns put upload above download.
+- **Connections**, **Rules**, and **Rule Providers** use more compact mobile
+  cards. The **Close connection** and **Update** buttons span the card width.
+- The Connections table uses the LuCI theme's text size. Rule payloads,
+  provider names, JSON dialogs, and multiline forms use the theme's font.
+  **Service logs** and **Realtime logs** use a monospace font.
+- Renamed **Go runtime** to **Kernel Environment** under **Setup → Service**.
+  The tab adds **Disable system CA** and **Disable embedded CA**. Both are off
+  by default and apply when JustClash starts Mihomo.
+  [UCI settings](info/reference/uci.md#scheduling-core-and-downloads)
+- Updated the Russian and Simplified Chinese translations and the navigation
+  paths in the documentation.
+
+### DNS
+
+- Removed **Force real IP geosites**. Upgrades remove the saved Geosite
+  exclusions. Geosite categories assigned to routing can now receive Fake-IP
+  answers even if they were previously excluded. **Force real IP rules** still
+  accepts domain suffixes and wildcards.
+  [DNS and Fake-IP](info/guides/dns.md#understand-the-fake-ip-rules)
+
+### CLI
+
+- `resources core check` shows the installed and available Mihomo versions,
+  `config validate` checks the saved UCI configuration, and `logs follow`
+  streams JustClash entries from the OpenWrt system log.
+  [CLI reference](info/reference/cli.md)
+
+### Online Installer
+
+- The installer uses `install`, `core update`, and `check`. In automation,
+  replace `--automated` with `install --yes`, `--update-core` with `core update`,
+  and `--custom_version` with `--version` on `install`. Run `--help` (`-h`)
+  for usage.
+  [Online installer commands](info/guides/maintenance.md#update-with-the-online-installer)
+- `install local PATH` installs a local package file or a directory of packages
+  for the router's package manager. It accepts `--yes` for unattended conflict
+  removal. [Local installation](info/guides/maintenance.md#using-the-installer)
+- `--version` (`-v`) selects a JustClash release with `install` or a Mihomo
+  release with `core update`. It accepts an optional leading `v` and an optional
+  `_rc` suffix with one or two digits. By default, `core update` selects the
+  latest stable release and replaces the installed core when the versions differ.
+- Running the installer without arguments opens the menu. The banner shows the
+  architecture, free storage on `/overlay`, and free and total RAM. Enter `0`
+  to exit. Installer logs show timestamps and severity levels, with colors in a
+  terminal. The `check` command reports package conflicts and tests DNS for two
+  domains using the system resolver.
+- **Cleanup JustClash (keep configuration)** stops and disables the service,
+  removes installed packages and Mihomo, and deletes leftover JustClash files.
+  It keeps the UCI configuration and both user-managed ruleset catalogs.
+  [Removal options](info/guides/maintenance.md#online-installer-menu)
+
 ## [0.157.0_rc1] - 24112026
 
 This release includes general fixes and improvements, removes obsolete features,
