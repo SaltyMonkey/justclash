@@ -13,11 +13,10 @@ NSLOOKUP_TIMEOUT=5
 
 CHECK_SPACE=1
 AUTOMATED=0
-SILENT=0
-UPDATE_CORE=0
 
 URL_GITHUB="github.com"
 MIN_SPACE=33792 # KiB: 33 MiB of free storage for all architectures.
+VERSION_NUMBER_PATTERN='v?[0-9]+\.[0-9]+\.[0-9]+(_rc[0-9]{1,2})?'
 NO_DATA_STRING="N/A"
 CORE_BIN_NAME="mihomo"
 CORE_PATH="/usr/bin/${CORE_BIN_NAME}"
@@ -28,29 +27,65 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-print_bold_yellow() {
-    local text="$1"
-    printf '\033[1;33m%s\033[0m\n' "$text"
+log() {
+    local level="$1" message="$2" color output_fd=1 timestamp
+    local status="${3:-}" status_start="" status_end=""
+    case "$level" in
+    info) color="1;32" ;;
+    warn)
+        color="1;33"
+        output_fd=2
+        ;;
+    err | error)
+        color="1;31"
+        output_fd=2
+        ;;
+    *) return 1 ;;
+    esac
+
+    timestamp=$(date '+%Y-%m-%d %H:%M:%S')
+    if [ -t "$output_fd" ]; then
+        if [ -n "$status" ]; then
+            status_start=" \033[${color}m"
+            status_end="\033[0m"
+        fi
+        printf '\033[90m%s\033[0m \033[%sm%s:\033[0m %s%b%s%b\n' \
+            "$timestamp" "$color" "$level" "$message" "$status_start" "$status" "$status_end" >&"$output_fd"
+    else
+        printf '%s %s: %s%s\n' "$timestamp" "$level" "$message" "${status:+ $status}" >&"$output_fd"
+    fi
 }
 
-print_bold_green() {
-    local text="$1"
-    printf '\033[1;32m%s\033[0m\n' "$text"
+print_color() {
+    local color output_fd=1
+    case "$1" in
+    bold_green) color="1;32" ;;
+    gray) color="90" ;;
+    red)
+        color="0;31"
+        output_fd=2
+        ;;
+    *) return 1 ;;
+    esac
+    if [ -t "$output_fd" ]; then
+        printf '\033[%sm%s\033[0m\n' "$color" "$2" >&"$output_fd"
+    else
+        printf '%s\n' "$2" >&"$output_fd"
+    fi
 }
 
-print_green() {
-    local text="$1"
-    printf '\033[0;32m%s\033[0m\n' "$text"
-}
-
-print_red() {
-    local text="$1"
-    printf '\033[0;31m%s\033[0m\n' "$text" >&2
+print_check_result() {
+    if [ "$1" -eq 0 ]; then
+        log info "$2:" OK
+    else
+        log err "$2:" FAIL
+    fi
 }
 
 clear_screen() {
-    # clear
-    printf '\033c'
+    if [ -t 1 ]; then
+        printf '\033c'
+    fi
 }
 
 check_dns() {
@@ -86,6 +121,22 @@ info_device() {
     [ -f /tmp/sysinfo/model ] && cat /tmp/sysinfo/model || echo "${NO_DATA_STRING}"
 }
 
+get_overlay_free_kib() {
+    df -Pk /overlay 2>/dev/null | awk 'NR == 2 && $4 ~ /^[0-9]+$/ { print $4 }'
+}
+
+info_ram() {
+    awk '
+        /^MemTotal:/ { total = $2 }
+        /^MemFree:/ { free = $2 }
+        END {
+            if (total <= 0) exit 1
+            if (free == "") printf "%d MiB total\n", total / 1024
+            else printf "%d MiB free / %d MiB total\n", free / 1024, total / 1024
+        }
+    ' /proc/meminfo 2>/dev/null || printf '%s\n' "$NO_DATA_STRING"
+}
+
 info_mihomo() {
     if [ ! -x "$CORE_PATH" ]; then
         echo "$NO_DATA_STRING"
@@ -99,28 +150,31 @@ is_bin_installed() {
 }
 
 banner() {
-    local model openwrt
+    local model openwrt arch free_space ram
     model=$(info_device)
     openwrt=$(get_os_version)
-    print_bold_yellow "-----------------------------"
-    print_bold_yellow "    JustClash Setup Script"
-    print_bold_yellow "-----------------------------"
-    print_bold_yellow "System:      ${openwrt}"
-    print_bold_yellow "Device model: ${model}"
-    print_bold_yellow "-----------------------------"
-    echo "   "
+    arch=$(get_os_arch)
+    free_space=$(get_overlay_free_kib)
+    if [ -n "$free_space" ]; then
+        free_space="$((free_space / 1024)) MiB"
+    fi
+    ram=$(info_ram)
+    print_color bold_green "JustClash Setup"
+    print_color gray "System: $openwrt"
+    print_color gray "Device model: $model"
+    print_color gray "Architecture: $arch"
+    print_color gray "Free space (/overlay): ${free_space:-$NO_DATA_STRING}"
+    print_color gray "RAM: $ram"
+    printf '\n'
 }
 
 pkg_is_installed() {
     local pkg="$1"
 
-    if [ -z "$pkg" ]; then
-        echo "Usage: pkg_is_installed <package_name>"
-        return 1
-    fi
+    [ -n "$pkg" ] || return 1
 
     if is_bin_installed apk; then
-        apk info | grep -qw "$pkg"
+        apk info -e "$pkg" >/dev/null
     else
         opkg list-installed | grep -qw "$pkg"
     fi
@@ -129,10 +183,7 @@ pkg_is_installed() {
 pkg_remove() {
     local pkg="$1"
 
-    if [ -z "$pkg" ]; then
-        echo "Usage: pkg_remove <package_name>"
-        return 1
-    fi
+    [ -n "$pkg" ] || return 1
 
     if is_bin_installed apk; then
         apk del "$pkg"
@@ -150,18 +201,12 @@ pkg_list_update() {
 }
 
 pkg_install() {
-    local pkg_file
-    pkg_file="$1"
-
-    if [ -z "$pkg_file" ]; then
-        echo "Usage: pkg_install <package_file.ipk/apk>"
-        return 1
-    fi
+    [ -n "${1:-}" ] || return 1
 
     if is_bin_installed apk; then
-        apk add --allow-untrusted "$pkg_file"
+        apk add --allow-untrusted "$@"
     else
-        opkg install --force-reinstall "$pkg_file"
+        opkg install --force-reinstall "$@"
     fi
 }
 
@@ -177,142 +222,114 @@ diagnostic_tools() {
     is_bin_installed apk
     ii_apk=$?
 
-    echo "  "
-    print_bold_green "Checking toolchain..."
-
-    printf " - apk command:  "
-    if [ "$ii_apk" -eq 0 ]; then
-        print_green "OK"
-    else
-        print_red "FAIL"
-    fi
-
-    printf " - opkg command:  "
-    if [ "$ii_opkg" -eq 0 ]; then
-        print_green "OK"
-    else
-        print_red "FAIL"
-    fi
-
-    printf " - nft command:  "
-    if [ "$ii_nft" -eq 0 ]; then
-        print_green "OK"
-    else
-        print_red "FAIL"
-    fi
-
-    printf " - logread: "
-    if [ "$ii_logread" -eq 0 ]; then
-        print_green "OK"
-    else
-        print_red "FAIL"
-    fi
+    log info "[Checking toolchain]"
+    print_check_result "$ii_apk" "apk command"
+    print_check_result "$ii_opkg" "opkg command"
+    print_check_result "$ii_nft" "nft command"
+    print_check_result "$ii_logread" "logread command"
 
     if [ "$ii_nft" -ne 0 ] || [ "$ii_logread" -ne 0 ]; then
-        print_red "One or more required basic tools (nft, logread) are not available."
-        print_red "This may indicate unsupported, incorrect, or custom OpenWrt firmware."
-        print_red "Please verify your firmware and/or install the necessary packages."
+        log error "One or more required basic tools (nft, logread) are not available."
+        log warn "This may indicate unsupported, incorrect, or custom OpenWrt firmware."
+        log warn "Please verify your firmware and/or install the necessary packages."
         exit 1
     fi
 
     if [ "$ii_apk" -eq 1 ] && [ "$ii_opkg" -eq 1 ]; then
-        print_red "All package managers are missing."
-        print_red "This may indicate unsupported, incorrect, or broken OpenWrt firmware."
-        print_red "Please verify your firmware and/or install the necessary packages."
+        log error "All package managers are missing."
+        log warn "This may indicate unsupported, incorrect, or broken OpenWrt firmware."
+        log warn "Please verify your firmware and/or install the necessary packages."
         exit 1
     fi
 }
 
 diagnostic_net() {
-    echo "  "
-    print_bold_green "Checking domain resolution..."
+    local domain resolved_ip github_failed=0
 
-    echo "Testing ${URL_GITHUB} using the default nameserver..."
-    check_dns "${URL_GITHUB}"
-    dns_default_res=$?
+    log info "[Resolving simple test]"
+    for domain in "$URL_GITHUB" google.com; do
+        if resolved_ip=$(check_dns "$domain"); then
+            print_check_result 0 "$domain ($resolved_ip)"
+        else
+            print_check_result 1 "$domain"
+            if [ "$domain" = "$URL_GITHUB" ]; then
+                github_failed=1
+            fi
+        fi
+    done
 
-    printf " - Result: "
-    if [ "$dns_default_res" -eq 0 ]; then
-        print_green "OK"
-    else
-        print_red "FAIL"
-    fi
-
-    if [ "$dns_default_res" -ne 0 ]; then
-        print_red "DNS resolution failed using the default nameserver."
-        print_red "Possible causes: DNS misconfiguration in OpenWrt, ISP issues, or the domain ${URL_GITHUB} is blocked."
-        print_red "Please check your DNS settings and restart this script, or install JustClash manually."
+    if [ "$github_failed" -eq 1 ]; then
+        log warn "Possible causes: DNS misconfiguration in OpenWrt, ISP issues, or the domain ${URL_GITHUB} is blocked."
+        log warn "Please check your DNS settings and restart this script, or install JustClash manually."
         exit 1
     fi
 }
 
 diagnostic_mem() {
-    local overlay_space
-    local is_just_check=0
-    [ -n "${1}" ] && is_just_check=1
-    echo "  "
-    print_bold_green "Checking free storage space..."
-    overlay_space=$(df -Pk /overlay | awk 'NR==2 {print $4}')
+    local mode="${1:-}" overlay_space
+    log info "[Checking free storage space]"
+    overlay_space=$(get_overlay_free_kib)
+    if [ -z "$overlay_space" ]; then
+        print_check_result 1 "Free storage"
+        log error "Could not determine free storage space on /overlay."
+        [ "$mode" = check ] || exit 1
+        return 1
+    fi
     if [ "$overlay_space" -lt "$MIN_SPACE" ]; then
-        printf " - Result: "
-        print_red "FAIL"
-        print_red "Available space: ${overlay_space} KiB; required: ${MIN_SPACE} KiB ($((MIN_SPACE / 1024)) MiB)."
-        print_red "Installation cannot proceed due to insufficient space."
-        [ "$is_just_check" -eq 0 ] && exit 1
+        print_check_result 1 "Free storage"
+        log error "Available space: ${overlay_space} KiB; required: ${MIN_SPACE} KiB ($((MIN_SPACE / 1024)) MiB)."
+        log error "Installation cannot proceed due to insufficient space."
+        [ "$mode" = check ] || exit 1
+        return 1
     else
-        printf " - Result: "
-        print_green "OK"
+        print_check_result 0 "Free storage"
     fi
 }
 
 diagnostic_conflict() {
-    local pkg_name="$1"
+    local pkg_name="$1" mode="$2" answer
 
-    printf " - %s " "$pkg_name"
     if pkg_is_installed "$pkg_name"; then
-        print_red "DETECTED!"
-        print_red "Conflict detected with package: $pkg_name."
-        print_red "You should remove it before installing JustClash."
-        if [ "$AUTOMATED" -eq 1 ]; then
-            echo "Removing conflicting package $pkg_name..."
-            pkg_remove "$pkg_name"
-            return 0
+        log err "$pkg_name:" FOUND
+        log warn "You should remove it before installing JustClash."
+        if [ "$mode" = check ]; then
+            return 1
         fi
-        print_red "Do you want to remove $pkg_name? yes/no"
-
-        while true; do
-            read -r inp
-            inp=$(echo "$inp" | tr '[:upper:]' '[:lower:]')
-            case $inp in
-            yes | y)
-                pkg_remove "$pkg_name"
-                break
-                ;;
+        if [ "$AUTOMATED" -eq 1 ]; then
+            log info "Removing conflicting package $pkg_name..."
+        else
+            print_color red "Do you want to remove $pkg_name? yes/no"
+            read -r answer
+            case "$answer" in
+            [Yy] | [Yy][Ee][Ss]) ;;
             *)
                 echo "Exiting."
                 exit 1
                 ;;
             esac
-        done
+        fi
+        if ! pkg_remove "$pkg_name" || pkg_is_installed "$pkg_name"; then
+            log error "Failed to remove conflicting package: $pkg_name."
+            return 1
+        fi
     else
-        print_green "NOT FOUND"
+        log info "$pkg_name:" "NOT FOUND"
     fi
-    printf "\n"
 }
 
-diagnostic_conflicts_interactive() {
-    echo "  "
-    print_bold_green "Checking conflicting packages..."
+diagnostic_conflicts() {
+    local mode="$1" pkg_name result=0
 
-    diagnostic_conflict "podkop"
-    diagnostic_conflict "luci-app-ssclash"
-    diagnostic_conflict "mihomo"
-    diagnostic_conflict "sing-box"
-    diagnostic_conflict "luci-app-passwall"
-    diagnostic_conflict "luci-app-passwall2"
-    diagnostic_conflict "banip"
+    log info "[Checking conflicting packages]"
 
-    echo " "
+    for pkg_name in podkop luci-app-ssclash mihomo sing-box luci-app-passwall luci-app-passwall2 banip; do
+        if ! diagnostic_conflict "$pkg_name" "$mode"; then
+            [ "$mode" = check ] || return 1
+            result=1
+        fi
+    done
+
+    return "$result"
 }
 
 detect_arch() {
@@ -347,123 +364,99 @@ detect_arch() {
     esac
 }
 
-get_latest_version_url() {
-    local check_url="$1" channel="${2:-stable}"
-    local api_url jq_filter
-
-    if [ "$channel" = "alpha" ]; then
-        api_url="${check_url%/latest}"
-        jq_filter='[.[] | select(.tag_name == "Prerelease-Alpha")][0].assets[] | select(.name == "version.txt") | .browser_download_url'
-    else
-        api_url="$check_url"
-        jq_filter='.assets[] | select(.name == "version.txt") | .browser_download_url'
-    fi
-
-    curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
-        --speed-limit "$CURL_MIN_SPEED_LIMIT_BYTES" \
-        --speed-time "$CURL_MIN_SPEED_TIMEOUT" \
-        --proto '=https' --proto-redir '=https' -fsL "$api_url" | jq -r "$jq_filter"
-}
-
-get_release_asset_digest() {
-    local check_url="$1" channel="${2:-stable}" asset_name="$3"
-    local api_url jq_filter
-
-    if [ "$channel" = "alpha" ]; then
-        api_url="${check_url%/latest}"
-        # shellcheck disable=SC2016
-        jq_filter='[.[] | select(.tag_name == "Prerelease-Alpha")][0].assets[] | select(.name == $name) | (.digest // "")'
-    else
-        api_url="$check_url"
-        # shellcheck disable=SC2016
-        jq_filter='.assets[] | select(.name == $name) | (.digest // "")'
-    fi
-
-    curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
-        --speed-limit "$CURL_MIN_SPEED_LIMIT_BYTES" \
-        --speed-time "$CURL_MIN_SPEED_TIMEOUT" \
-        --proto '=https' --proto-redir '=https' -fsL "$api_url" | jq -r --arg name "$asset_name" "$jq_filter" | sed -n 1p
-}
-
 core_update() {
-    local cur_ver latest_ver version_txt_url
-    local check_url channel arch os_arch
+    local requested_version="${1:-}" cur_ver selected_ver version_txt_url
+    local check_url release_json arch os_arch
     local asset_name digest expected_sha256
-    channel=${1}
     check_url="https://api.github.com/repos/${MIHOMO_GITHUB_REPO}/releases/latest"
 
-    cur_ver=$(info_mihomo)
+    if [ -n "$requested_version" ]; then
+        check_url="${check_url%/latest}/tags/v${requested_version#v}"
+    fi
 
-    echo " - Checking for Mihomo updates (channel: $channel)..."
+    log info "[Checking the Mihomo release (${requested_version:-latest stable})]"
+    release_json=$(curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
+        --speed-limit "$CURL_MIN_SPEED_LIMIT_BYTES" \
+        --speed-time "$CURL_MIN_SPEED_TIMEOUT" \
+        --proto '=https' --proto-redir '=https' -fsL -- "$check_url") || {
+        log error "Failed to fetch the selected Mihomo release."
+        return 1
+    }
 
-    version_txt_url=$(get_latest_version_url "$check_url" "$channel") || {
-        print_red "Failed to get the version.txt URL from the GitHub API."
+    version_txt_url=$(printf '%s' "$release_json" |
+        jq -r '.assets[] | select(.name == "version.txt") | (.browser_download_url // empty)') || {
+        log error "Failed to read the Mihomo release metadata."
         return 1
     }
 
     if [ -z "$version_txt_url" ]; then
-        print_red "Release asset version.txt was not found."
-        print_red "This may be caused by a GitHub API rate limit or a missing release. Please check manually."
+        log error "Release asset version.txt was not found."
+        log warn "This may be caused by a GitHub API rate limit or a missing release. Please check manually."
         return 1
     fi
 
-    latest_ver=$(curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
+    selected_ver=$(curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
         --speed-limit "$CURL_MIN_SPEED_LIMIT_BYTES" \
         --speed-time "$CURL_MIN_SPEED_TIMEOUT" \
-        --proto '=https' --proto-redir '=https' -fsL "$version_txt_url" | sed -n 1p | tr -d '\r\n') || {
-        print_red "Failed to download version.txt."
+        --proto '=https' --proto-redir '=https' -fsL -- "$version_txt_url") || {
+        log error "Failed to download version.txt."
         return 1
     }
+    selected_ver=$(printf '%s' "$selected_ver" | sed -n 1p | tr -d '\r')
 
-    if [ -z "$latest_ver" ]; then
-        print_red "Failed to retrieve the latest version information."
-        print_red "This may be caused by a GitHub API rate limit or a missing release. Please check manually."
+    if ! printf '%s\n' "$selected_ver" | grep -Eq "^${VERSION_NUMBER_PATTERN}$"; then
+        log error "The selected Mihomo release has an invalid version.txt."
+        return 1
+    fi
+    if [ -n "$requested_version" ] && [ "${selected_ver#v}" != "${requested_version#v}" ]; then
+        log error "Mihomo release metadata does not match the requested version."
         return 1
     fi
 
-    if [ "$cur_ver" != "$NO_DATA_STRING" ] && [ -n "$cur_ver" ]; then
-        echo " - Current Mihomo version: $cur_ver"
-        echo " - Latest Mihomo version ($channel): $latest_ver"
-
-        if [ "$cur_ver" = "$latest_ver" ]; then
-            echo " - Mihomo is already up-to-date."
+    cur_ver=$(info_mihomo)
+    if [ "$cur_ver" != "$NO_DATA_STRING" ]; then
+        log info "Current Mihomo version: ${cur_ver:-$NO_DATA_STRING}"
+        log info "Selected Mihomo version: $selected_ver"
+        if [ "${cur_ver#v}" = "${selected_ver#v}" ]; then
+            log info "Mihomo is already up-to-date."
             return 0
         fi
     fi
 
     os_arch=$(get_os_arch)
     arch=$(detect_arch "$os_arch") || {
-        print_red "Unsupported OpenWrt architecture: ${os_arch:-unknown}"
+        log error "Unsupported OpenWrt architecture: ${os_arch:-unknown}"
         return 1
     }
 
-    asset_name="mihomo-linux-${arch}-${latest_ver}.gz"
-    digest=$(get_release_asset_digest "$check_url" "$channel" "$asset_name")
+    asset_name="mihomo-linux-${arch}-${selected_ver}.gz"
+    digest=$(printf '%s' "$release_json" | jq -r --arg name "$asset_name" \
+        '.assets[] | select(.name == $name) | (.digest // empty)') || return 1
 
     case "$digest" in
     sha256:*)
         expected_sha256="${digest#sha256:}"
         ;;
     *)
-        print_red "Release asset digest is missing or unsupported: $asset_name"
+        log error "Release asset digest is missing or unsupported: $asset_name"
         return 1
         ;;
     esac
 
     if ! printf '%s' "$expected_sha256" | grep -qiE '^[0-9a-f]{64}$'; then
-        print_red "Release asset sha256 digest is invalid: $asset_name"
+        log error "Release asset sha256 digest is invalid: $asset_name"
         return 1
     fi
     expected_sha256=$(printf '%s' "$expected_sha256" | tr 'A-F' 'a-f')
 
     if [ "$cur_ver" = "$NO_DATA_STRING" ] || [ -z "$cur_ver" ]; then
-        echo " - Mihomo is not installed. Installing version $latest_ver ($channel)."
+        log info "Installing Mihomo $selected_ver."
     else
-        echo " - Updating Mihomo to version $latest_ver ($channel)"
+        log info "Replacing Mihomo $cur_ver with $selected_ver."
     fi
 
-    if ! core_download "$version_txt_url" "$latest_ver" "$expected_sha256" "$arch"; then
-        print_red "Core update failed."
+    if ! core_download "$version_txt_url" "$selected_ver" "$expected_sha256" "$arch"; then
+        log error "Core update failed."
         return 1
     fi
 
@@ -485,13 +478,13 @@ core_download() {
     base_url="${version_txt_url%/*}"
     download_url="${base_url}/${file_name}"
 
-    echo "- Downloading mihomo binary"
+    log info "[Downloading Mihomo binary]"
     curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
         --speed-limit "$CURL_MIN_SPEED_LIMIT_BYTES" \
         --speed-time "$CURL_MIN_SPEED_TIMEOUT" \
         --proto '=https' --proto-redir '=https' \
         --progress-bar -f -L -o "$tmp_archive_path" -- "$download_url" || {
-        print_red "Failed to download the Mihomo archive."
+        log error "Failed to download the Mihomo archive."
         rm -f "$tmp_archive_path"
         return 1
     }
@@ -499,55 +492,55 @@ core_download() {
     actual_sha256=$(sha256sum "$tmp_archive_path" 2>/dev/null | awk '{print $1}')
     if [ -z "$actual_sha256" ] || [ "$actual_sha256" != "$expected_sha256" ]; then
         rm -f "$tmp_archive_path"
-        print_red "SHA256 verification failed for Mihomo archive version $param_version."
+        log error "SHA256 verification failed for Mihomo archive version $param_version."
         return 1
     fi
 
-    echo " - SHA256 verification passed for Mihomo archive version $param_version"
+    log info "SHA256 verification passed for Mihomo archive version $param_version"
 
     if ! gzip -t "$tmp_archive_path" 2>/dev/null; then
         rm -f "$tmp_archive_path"
-        print_red "Invalid Mihomo gzip archive."
+        log error "Invalid Mihomo gzip archive."
         return 1
     fi
     if [ -x "$CORE_PATH" ]; then
-        echo " - Removing current Mihomo binary after archive verification..."
+        log info "Removing current Mihomo binary after archive verification..."
         if ! core_remove; then
             rm -f "$tmp_archive_path"
             return 1
         fi
     fi
-    echo " - Extracting to $CORE_PATH" "⬇️"
+    log info "Extracting to $CORE_PATH"
     if ! gunzip -c "$tmp_archive_path" >"$CORE_PATH"; then
         rm -f "$tmp_archive_path"
-        print_red "Failed to extract the Mihomo archive."
+        log error "Failed to extract the Mihomo archive."
         return 1
     fi
     if ! chmod 755 "$CORE_PATH"; then
         rm -f "$tmp_archive_path"
-        print_red "Failed to install the Mihomo binary."
+        log error "Failed to install the Mihomo binary."
         return 1
     fi
 
-    echo " - Mihomo installed at $CORE_PATH"
+    log info "Mihomo installed at $CORE_PATH"
 
-    echo " - Cleaning up temporary files"
+    log info "Cleaning up temporary files"
     if ! rm -f "$tmp_archive_path"; then
-        print_red "Failed to clean up temporary file: $tmp_archive_path"
+        log warn "Failed to clean up temporary file: $tmp_archive_path"
     fi
     return 0
 }
 
 core_remove() {
     if [ ! -x "$CORE_PATH" ]; then
-        print_red "Mihomo is not installed."
+        log error "Mihomo is not installed."
         return 1
     else
         if rm -f "$CORE_PATH"; then
-            echo " - Mihomo is removed."
+            log info "Mihomo is removed."
             return 0
         else
-            print_red "Failed to remove Mihomo binary: $CORE_PATH"
+            log error "Failed to remove Mihomo binary: $CORE_PATH"
             return 1
         fi
     fi
@@ -557,77 +550,47 @@ packages_install() {
     local apk_file
     local ipk_file
 
-    echo "  "
-    print_bold_green "Installing JustClash packages..."
+    log info "[Installing JustClash packages]"
     pkg_list_update
 
     if is_bin_installed apk; then
         for apk_file in "$TMP_DOWNLOAD_PATH"/*.apk; do
             if [ -f "$apk_file" ]; then
-                echo " - Installing $apk_file"
+                log info "Installing $apk_file"
                 pkg_install "$apk_file" || {
-                    print_red "Failed to install $apk_file"
+                    log error "Failed to install $apk_file"
                     exit 1
                 }
             fi
         done
-        echo " - All new .apk packages installed."
+        log info "All new .apk packages installed."
     else
         for ipk_file in "$TMP_DOWNLOAD_PATH"/*.ipk; do
             if [ -f "$ipk_file" ]; then
-                echo " - Installing $ipk_file"
+                log info "Installing $ipk_file"
                 pkg_install "$ipk_file" || {
-                    print_red "Failed to install $ipk_file"
+                    log error "Failed to install $ipk_file"
                     exit 1
                 }
             fi
         done
-        echo " - All new .ipk packages installed."
+        log info "All new .ipk packages installed."
     fi
 }
 
-justclash_uninstall() {
-    local jc_is_installed lajc_is_installed laijc_is_installed_ru laijc_is_installed_zh_cn
-    echo "  "
-    print_bold_green "Checking installed JustClash packages..."
+justclash_packages_remove() {
+    local package
+    log info "[Checking installed JustClash packages]"
 
-    pkg_is_installed justclash
-    jc_is_installed="$?"
-    if [ "$jc_is_installed" -eq 0 ]; then
-        echo " - JustClash package was found. Removing..."
-        pkg_remove justclash
-    fi
-
-    pkg_is_installed luci-app-justclash
-    lajc_is_installed="$?"
-    if [ "$lajc_is_installed" -eq 0 ]; then
-        echo " - LuCI JustClash package was found. Removing..."
-        pkg_remove luci-app-justclash
-    fi
-
-    pkg_is_installed luci-i18n-justclash-ru
-    laijc_is_installed_ru="$?"
-    if [ "$laijc_is_installed_ru" -eq 0 ]; then
-        echo " - LuCI i18n JustClash package (RU) was found. Removing..."
-        pkg_remove luci-i18n-justclash-ru
-    fi
-
-    pkg_is_installed luci-i18n-justclash-zh-cn
-    laijc_is_installed_zh_cn="$?"
-    if [ "$laijc_is_installed_zh_cn" -eq 0 ]; then
-        echo " - LuCI i18n JustClash package (ZH-CN) was found. Removing..."
-        pkg_remove luci-i18n-justclash-zh-cn
-    fi
-
-    if [ "$jc_is_installed" -ne 0 ] && [ "$lajc_is_installed" -ne 0 ]; then
-        echo " - JustClash package was not found."
-        echo " - Cleaning up known JustClash files and directories."
-        rm -rf /usr/bin/justclash.sh
-        rm -rf /usr/bin/justclash
-        rm -rf /usr/bin/mihomo
-        rm -rf /tmp/justclash/
-        rm -rf /etc/init.d/justclash
-    fi
+    for package in luci-i18n-justclash-ru luci-i18n-justclash-zh-cn luci-i18n-justclash-zh-hans luci-app-justclash justclash; do
+        if pkg_is_installed "$package"; then
+            log info "Removing $package..."
+            if ! pkg_remove "$package" || pkg_is_installed "$package"; then
+                log err "Failed to remove $package."
+                return 1
+            fi
+        fi
+    done
 }
 
 justclash_release_json_get() {
@@ -648,35 +611,35 @@ packages_download() {
     local download_failed=0
     local file package_file release_json release_label urls
     if [ -z "$JUSTCLASH_RELEASE_URL_API" ] || [ -z "$TMP_DOWNLOAD_PATH" ]; then
-        print_red "Usage: packages_download requires JUSTCLASH_RELEASE_URL_API and TMP_DOWNLOAD_PATH to be set."
+        log error "Package download source or temporary directory is missing."
         return 1
     fi
 
-    print_bold_green "Downloading JustClash packages..."
+    log info "[Downloading JustClash packages]"
     mkdir -p "$TMP_DOWNLOAD_PATH"
     release_label="${JUSTCLASH_CUSTOM_VERSION:-latest}"
 
     release_json=$(justclash_release_json_get) || {
-        print_red "Failed to fetch JustClash release information (release: $release_label)."
+        log error "Failed to fetch JustClash release information (release: $release_label)."
         return 1
     }
     if [ -z "$release_json" ]; then
-        print_red "No JustClash release found: $release_label."
+        log error "No JustClash release found: $release_label."
         return 1
     fi
 
     if is_bin_installed apk; then
-        echo " - Fetching .apk links from JustClash release (release: $release_label)" "🔍"
+        log info "Fetching .apk links from JustClash release (release: $release_label)"
         urls=$(printf '%s\n' "$release_json" | grep -o 'https://[^"[:space:]]*\.apk')
         if [ -z "$urls" ]; then
-            print_red "No .apk files found in the selected release."
+            log error "No .apk files found in the selected release."
             return 1
         fi
     else
-        echo " - Fetching .ipk links from JustClash release (release: $release_label)" "🔍"
+        log info "Fetching .ipk links from JustClash release (release: $release_label)"
         urls=$(printf '%s\n' "$release_json" | grep -o 'https://[^"[:space:]]*\.ipk')
         if [ -z "$urls" ]; then
-            print_red "No .ipk files found in the selected release."
+            log error "No .ipk files found in the selected release."
             return 1
         fi
     fi
@@ -697,24 +660,24 @@ packages_download() {
             ;;
         esac
 
-        echo " - Downloading $package_file"
+        log info "Downloading $package_file"
         curl --connect-timeout "$CURL_CONNECT_TIMEOUT" \
             --speed-limit "$CURL_MIN_SPEED_LIMIT_BYTES" \
             --speed-time "$CURL_MIN_SPEED_TIMEOUT" \
             --proto '=https' --proto-redir '=https' \
             -fsL -o "$TMP_DOWNLOAD_PATH/$package_file" -- "$file" || {
-            print_red "Failed to download $package_file"
+            log error "Failed to download $package_file"
             download_failed=1
             continue
         }
     done
 
     [ "$download_failed" -eq 0 ] || return 1
-    echo " - All files saved to $TMP_DOWNLOAD_PATH"
+    log info "All files saved to $TMP_DOWNLOAD_PATH"
 }
 
 install_translation_interactive() {
-    print_bold_green "Select translation to install:"
+    print_color bold_green "Select translation to install:"
     echo "1. English (Default, no extra package)"
     echo "2. Russian (RU)"
     echo "3. Simplified Chinese (ZH-CN)"
@@ -735,17 +698,16 @@ install_translation_interactive() {
 }
 
 install_packages() {
-    echo "  "
     pkg_list_update || return 1
 
-    print_bold_green "Installing required packages..."
-    echo " - Removing standard jq to prevent conflicts..."
+    log info "[Installing required packages]"
+    log info "Removing standard jq to prevent conflicts..."
     pkg_remove jq >/dev/null 2>&1 || true
 
-    echo " - Installing jq-full"
+    log info "Installing jq-full"
     pkg_install jq-full || return 1
 
-    echo " - Installing curl"
+    log info "Installing curl"
     pkg_install curl || return 1
 
     rm -rf "$TMP_DOWNLOAD_PATH"
@@ -760,144 +722,360 @@ install_service() {
     if [ "$CHECK_SPACE" -eq 1 ]; then
         diagnostic_mem
     fi
-    diagnostic_conflicts_interactive
-    core_update "stable" || return 1
-
     if [ "$AUTOMATED" -ne 1 ]; then
         install_translation_interactive
         case "$?" in
+        0) ;;
         2) install_lang="ru" ;;
         3) install_lang="zh-cn" ;;
+        *) return 1 ;;
         esac
     fi
 
+    diagnostic_conflicts install || return 1
+    install_packages || return 1
+    core_update || return 1
     packages_download "$install_lang" || return 1
     packages_install
 }
 
+install_local_packages() {
+    local source_path="$1" extension package
+
+    case "$source_path" in
+    /*) ;;
+    *) source_path="./$source_path" ;;
+    esac
+
+    if is_bin_installed apk; then
+        extension=apk
+    elif is_bin_installed opkg; then
+        extension=ipk
+    else
+        log err "No package manager is available."
+        return 1
+    fi
+
+    set --
+    if [ -d "$source_path" ]; then
+        for package in "$source_path"/*."$extension"; do
+            if [ -f "$package" ]; then
+                set -- "$@" "$package"
+            fi
+        done
+    elif [ -f "$source_path" ]; then
+        case "$source_path" in
+        *."$extension") set -- "$source_path" ;;
+        esac
+    else
+        log err "Local package path is missing or invalid: $source_path"
+        return 1
+    fi
+
+    if [ "$#" -eq 0 ]; then
+        log err "Expected .${extension} packages at $source_path."
+        return 1
+    fi
+    for package; do
+        if [ ! -r "$package" ]; then
+            log err "Cannot read package: $package"
+            return 1
+        fi
+    done
+
+    diagnostic_conflicts install || return 1
+    log info "[Installing local packages]"
+    pkg_install "$@"
+}
+
 uninstall_service() {
-    justclash_uninstall
-    core_remove
+    local installed=0
+    if pkg_is_installed justclash || pkg_is_installed luci-app-justclash; then
+        installed=1
+    fi
+    justclash_packages_remove || return 1
+    if [ "$installed" -eq 0 ]; then
+        log info "Cleaning up known JustClash files and directories."
+        rm -rf /usr/bin/justclash.sh /usr/bin/justclash /tmp/justclash /etc/init.d/justclash || return 1
+    fi
+    if [ -x "$CORE_PATH" ]; then
+        core_remove
+    fi
+}
+
+cleanup_service() {
+    local backup path saved result=0
+    local init_script=/etc/init.d/justclash
+    local service_dir=/etc/justclash
+
+    log info "[Cleaning up JustClash]"
+    if ! is_bin_installed apk && ! is_bin_installed opkg; then
+        log err "No package manager is available."
+        return 1
+    fi
+
+    if [ -x "$init_script" ]; then
+        log info "Stopping JustClash..."
+        if ! "$init_script" stop && "$init_script" running; then
+            log err "JustClash is still running."
+            return 1
+        fi
+        if ! "$init_script" disable; then
+            log err "Failed to disable JustClash."
+            return 1
+        fi
+    fi
+
+    set -- /etc/config/justclash "$service_dir/user.rulesets.txt" "$service_dir/user.block.rulesets.txt"
+    backup=$(mktemp -d /tmp/justclash.cleanup.XXXXXX) || {
+        log err "Failed to create a configuration backup for cleanup."
+        return 1
+    }
+    for path; do
+        if [ -e "$path" ] && ! cp -p "$path" "$backup/${path##*/}"; then
+            log err "Failed to back up $path."
+            rm -rf -- "$backup"
+            return 1
+        fi
+    done
+
+    justclash_packages_remove || result=1
+
+    for path; do
+        saved="$backup/${path##*/}"
+        if [ -f "$saved" ] && [ ! -e "$path" ]; then
+            if ! { mkdir -p "${path%/*}" && cp -p "$saved" "$path"; }; then
+                log err "Failed to restore $path. The backup is in $backup."
+                return 1
+            fi
+        fi
+    done
+    rm -rf -- "$backup" || return 1
+    [ "$result" -eq 0 ] || return 1
+
+    if [ -d "$service_dir" ] && [ ! -L "$service_dir" ]; then
+        for path in "$service_dir"/* "$service_dir"/.[!.]* "$service_dir"/..?*; do
+            case "$path" in
+            "$service_dir/user.rulesets.txt" | "$service_dir/user.block.rulesets.txt") continue ;;
+            esac
+            rm -rf -- "$path" || return 1
+        done
+        rmdir "$service_dir" 2>/dev/null || :
+    fi
+
+    rm -rf -- /tmp/justclash /usr/lib/justclash /usr/bin/justclash /www/luci-static/resources/view/justclash || return 1
+    rm -f -- "$CORE_PATH" "$init_script" /etc/rc.d/[SK][0-9][0-9]justclash \
+        /usr/bin/justclash.sh /usr/libexec/rpcd/justclash-core /var/run/justclash_async_worker.pid \
+        /etc/uci-defaults/99-justclash-migrate-config /etc/config/justclash.apk-new /etc/config/justclash-opkg \
+        /usr/share/luci/menu.d/luci-app-justclash.json /usr/share/rpcd/acl.d/luci-app-justclash.json \
+        /usr/lib/lua/luci/i18n/justclash.*.lmo || return 1
+    log info "JustClash cleanup complete. Configuration kept."
 }
 
 diagnostic() {
+    local result=0
     diagnostic_tools
     diagnostic_net
-    diagnostic_mem 1
-    diagnostic_conflicts_interactive
+    diagnostic_mem check || result=1
+    diagnostic_conflicts check || result=1
+    return "$result"
 }
 
-print_menu_banner() {
-    print_bold_yellow "JustClash Setup Menu"
-    print_bold_yellow "1 - Install JustClash package"
-    print_bold_yellow "2 - Uninstall JustClash package"
-    print_bold_yellow "3 - Update or download the latest Mihomo core"
-    print_bold_yellow "4 - Remove the Mihomo core if installed"
-    print_bold_yellow "5 - Run diagnostics"
-    print_bold_yellow "6 - Exit"
-    printf "\n"
+print_menu() {
+    printf '%s\n' \
+        '  1. Install or update JustClash' \
+        '  2. Uninstall JustClash' \
+        '  3. Update Mihomo' \
+        '  4. Remove Mihomo' \
+        '  5. Run diagnostics' \
+        '  6. Cleanup JustClash (keep configuration)' \
+        '  0. Exit' \
+        ''
 }
 
 run() {
     clear_screen
     banner
     while true; do
-        print_menu_banner
-        printf "Enter your choice [1-6]: "
+        print_menu
+        printf "Enter your choice [0-6]: "
         if ! read -r choice; then
             printf "\n"
             exit 0
         fi
         case "$choice" in
         1)
-            echo "Installing JustClash..."
+            log info "[Installing JustClash]"
             install_service
             ;;
         2)
-            echo "Uninstalling JustClash..."
+            log info "[Uninstalling JustClash]"
             uninstall_service
             ;;
         3)
-            echo "Updating the Mihomo core..."
-            core_update "stable"
+            log info "[Updating the Mihomo core]"
+            install_packages && core_update
             ;;
         4)
-            echo "Removing the Mihomo core..."
+            log info "[Removing the Mihomo core]"
             core_remove
             ;;
         5)
-            echo "Starting diagnostics..."
+            log info "[Starting diagnostics]"
             diagnostic
             ;;
         6)
+            cleanup_service
+            ;;
+        0)
             echo "Exiting..."
             exit 0
             ;;
         *)
-            echo "Invalid option. Please enter a number between 1 and 6."
+            echo "Invalid option. Please enter a number between 0 and 6."
             ;;
         esac
         printf "\n"
     done
 }
 
-while [ $# -gt 0 ]; do
-    case "$1" in
-    --skip-space-check)
-        CHECK_SPACE=0
-        shift
-        ;;
-    --automated | --auto | -y)
-        AUTOMATED=1
-        shift
-        ;;
-    --silent | -s)
-        SILENT=1
-        shift
-        ;;
-    --update-core | -u)
-        UPDATE_CORE=1
-        AUTOMATED=1
-        shift
-        ;;
-    --custom_version)
-        if [ $# -lt 2 ]; then
-            echo "Option --custom_version requires a version, for example: 0.90.13_rc1" >&2
-            exit 2
-        fi
-        JUSTCLASH_CUSTOM_VERSION="${2#v}"
-        if ! printf '%s\n' "$JUSTCLASH_CUSTOM_VERSION" |
-            grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(_rc[0-9]+)?$'; then
-            echo "Invalid custom version: $2" >&2
-            exit 2
-        fi
-        shift 2
-        ;;
-    *)
-        echo "Unknown option: $1"
-        shift
-        ;;
-    esac
-done
+print_usage() {
+    cat <<'EOF'
+Usage: sh service.sh [command] [options]
 
-if [ "$SILENT" -eq 1 ]; then
-    exec >/dev/null
-fi
+  (no command)        Open the interactive menu
+  install             Install or update JustClash and prepare the stable Mihomo core
+  install local PATH  Install a local package file or all matching packages in a directory
+  core update         Install or update the Mihomo core
+  check               Run installer diagnostics without removing packages
+  -h, --help          Show this help
 
-install_packages || exit 1
-if [ "$UPDATE_CORE" -eq 1 ]; then
-    echo "Starting Mihomo core update..."
-    diagnostic_tools
-    diagnostic_net
-    if [ "$CHECK_SPACE" -eq 1 ]; then
-        diagnostic_mem
+Options:
+  -v, --version VERSION   Select a release for online install or core update
+                          Format: [v]X.Y.Z[_rcN], with one or two digits for N
+  -y, --yes               Run install without prompts
+  -S, --skip-space-check  Skip the free-space check for online install or core update
+  -s, --silent            Hide stdout; requires --yes for install
+EOF
+}
+
+usage_error() {
+    printf '%s\nRun sh service.sh --help for usage.\n' "$1" >&2
+    exit 2
+}
+
+main() {
+    local action="${1:-}" version="" install_path="" silent=0
+
+    if [ "$#" -eq 0 ]; then
+        run
+        return $?
     fi
-    core_update "stable"
-elif [ "$AUTOMATED" -eq 1 ]; then
-    echo "Starting automated installation..."
-    echo "Device model: $(info_device)"
-    echo "Architecture: $(get_os_arch)"
-    install_service
-else
-    run
-fi
+
+    shift
+    case "$action" in
+    install)
+        if [ "${1:-}" = local ]; then
+            action=install_local
+            shift
+        fi
+        ;;
+    check) ;;
+    core)
+        [ "${1:-}" = update ] || usage_error "Expected core update."
+        shift
+        ;;
+    -h | --help)
+        [ "$#" -eq 0 ] || usage_error "--help takes no arguments."
+        print_usage
+        return $?
+        ;;
+    *) usage_error "Unknown command." ;;
+    esac
+
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+        -v | --version)
+            case "$action" in
+            install | core) ;;
+            *) usage_error "--version requires online install or core update." ;;
+            esac
+            [ "$#" -ge 2 ] || usage_error "--version requires a version."
+            version="$2"
+            case "$version" in
+            *[!0123456789._rcv]*) usage_error "Invalid version format." ;;
+            esac
+            printf '%s\n' "$version" | grep -Eq "^${VERSION_NUMBER_PATTERN}$" || usage_error "Invalid version format."
+            shift
+            ;;
+        -y | --yes)
+            case "$action" in
+            install | install_local) ;;
+            *) usage_error "--yes is only supported with install." ;;
+            esac
+            AUTOMATED=1
+            ;;
+        -S | --skip-space-check)
+            case "$action" in
+            install | core) ;;
+            *) usage_error "--skip-space-check requires online install or core update." ;;
+            esac
+            CHECK_SPACE=0
+            ;;
+        -s | --silent) silent=1 ;;
+        -* | '') usage_error "Unknown option or extra argument." ;;
+        *)
+            [ "$action" = install_local ] && [ -z "$install_path" ] || usage_error "Unknown option or extra argument."
+            install_path="$1"
+            ;;
+        esac
+        shift
+    done
+
+    if [ "$action" = install_local ] && [ -z "$install_path" ]; then
+        usage_error "install local requires a path to a package or directory."
+    fi
+
+    if [ "$silent" -eq 1 ]; then
+        case "$action" in
+        install | install_local)
+            [ "$AUTOMATED" -eq 1 ] || usage_error "--silent requires --yes with install."
+            ;;
+        esac
+        exec >/dev/null
+    fi
+
+    case "$action" in
+    install)
+        JUSTCLASH_CUSTOM_VERSION="${version#v}"
+        if [ "$AUTOMATED" -eq 1 ]; then
+            log info "[Starting automated installation]"
+            log info "Device model: $(info_device)"
+            log info "Architecture: $(get_os_arch)"
+            install_service </dev/null
+        else
+            install_service
+        fi
+        ;;
+    install_local)
+        if [ "$AUTOMATED" -eq 1 ]; then
+            install_local_packages "$install_path" </dev/null
+        else
+            install_local_packages "$install_path"
+        fi
+        ;;
+    core)
+        log info "[Starting Mihomo core update]"
+        diagnostic_tools
+        diagnostic_net
+        if [ "$CHECK_SPACE" -eq 1 ]; then
+            diagnostic_mem
+        fi
+        install_packages </dev/null || return 1
+        core_update "$version" </dev/null
+        ;;
+    check) diagnostic ;;
+    esac
+}
+
+main "$@"
