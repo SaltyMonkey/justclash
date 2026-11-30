@@ -125,6 +125,7 @@ core_bind_address_read() {
 
 start() {
     local current_config_hash workdir_status
+    local mihomo_disable_system_ca mihomo_disable_embed_ca
     local api_tls api_tls_cert api_tls_key dns_listen_port ipv6_enabled mihomo_gogc mihomo_gomaxprocs
     local mihomo_mem_limit mihomo_persistent_cache mihomo_persistent_ext_rules nft_apply_changes
     local ntpd_start tproxy_port
@@ -150,6 +151,8 @@ start() {
     config_get mihomo_mem_limit settings mihomo_mem_limit
     config_get mihomo_gogc settings mihomo_gogc
     config_get mihomo_gomaxprocs settings mihomo_gomaxprocs
+    config_get mihomo_disable_system_ca settings mihomo_disable_system_ca 0
+    config_get mihomo_disable_embed_ca settings mihomo_disable_embed_ca 0
     config_get ipv6_enabled settings ipv6_enabled
     config_get controller_bind_interface proxy controller_bind_interface "lan"
 
@@ -236,7 +239,7 @@ start() {
         return 1
     }
 
-    current_config_hash=$(config_hash_filtered "$PROGNAME" "^${PROGNAME}\.settings\.(wait_for_wan|delayed_boot|ntpd_start|mihomo_autorestart|mihomo_cron_|mihomo_service_data_|mihomo_core_|mihomo_github_|mihomo_custom_core_url|mihomo_rulesets_files_download_url)") || {
+    current_config_hash=$(config_hash_filtered "$PROGNAME" "^${PROGNAME}\.settings\.(wait_for_wan|delayed_boot|ntpd_start|mihomo_disable_(system|embed)_ca|mihomo_autorestart|mihomo_cron_|mihomo_service_data_|mihomo_core_|mihomo_github_|mihomo_custom_core_url|mihomo_rulesets_files_download_url)") || {
         log error "Failed to calculate the current configuration hash."
         return 1
     }
@@ -308,7 +311,12 @@ start() {
         "$ASYNC_WORKER_PID_PATH"
 
     log info "Starting Mihomo core"
-    start_core "$mihomo_mem_limit" "$mihomo_gogc" "$mihomo_gomaxprocs"
+    start_core \
+        "$mihomo_mem_limit" \
+        "$mihomo_gogc" \
+        "$mihomo_gomaxprocs" \
+        "$mihomo_disable_system_ca" \
+        "$mihomo_disable_embed_ca"
     core_exit_code=$?
 
     nft_async_worker_stop "$ASYNC_WORKER_PID_PATH"
@@ -342,6 +350,8 @@ start_core() {
     local mihomo_mem_limit="$1"
     local mihomo_gogc="$2"
     local mihomo_gomaxprocs="$3"
+    local disable_system_ca="$4"
+    local disable_embed_ca="$5"
     local attempt=0
     local exit_code=0
 
@@ -362,6 +372,12 @@ start_core() {
                 if [ -n "$mihomo_gomaxprocs" ] && [ "$mihomo_gomaxprocs" != "$DEFAULT_MIHOMO_GOMAXPROCS" ]; then
                     # shellcheck disable=SC2030
                     export GOMAXPROCS="$mihomo_gomaxprocs"
+                fi
+                if [ "$disable_system_ca" = "1" ]; then
+                    export DISABLE_SYSTEM_CA=1
+                fi
+                if [ "$disable_embed_ca" = "1" ]; then
+                    export DISABLE_EMBED_CA=1
                 fi
                 "$CORE_PATH" -d "$CORE_WORKDIR_PATH" 2>&1 | log_piped
             )
@@ -394,6 +410,12 @@ start_core() {
             fi
             if [ -n "$mihomo_gomaxprocs" ] && [ "$mihomo_gomaxprocs" != "$DEFAULT_MIHOMO_GOMAXPROCS" ]; then
                 export GOMAXPROCS="$mihomo_gomaxprocs"
+            fi
+            if [ "$disable_system_ca" = "1" ]; then
+                export DISABLE_SYSTEM_CA=1
+            fi
+            if [ "$disable_embed_ca" = "1" ]; then
+                export DISABLE_EMBED_CA=1
             fi
             "$CORE_PATH" -d "$CORE_WORKDIR_PATH" 2>&1 | log_piped
         )
@@ -720,8 +742,8 @@ core_generate_yaml() {
     # groups.sh / proxies.sh / providers.sh, copied into the final document here.
     # OUT_NAMES_RULESETS / OUT_NAMES_SUFFIXES / OUT_NAMES_GEOSITE: block DNS
     # policy JSON objects from rules.sh.
-    local OUT_RULES="[]" OUT_RULESETS="{}" OUT_FAKE_IP_RULES="[]"
-    local OUT_PROXY_GROUPS="[]" OUT_PROXIES="[]" OUT_PROXY_PROVIDERS=""
+    local OUT_RULES OUT_RULESETS OUT_FAKE_IP_RULES
+    local OUT_PROXY_GROUPS="" OUT_PROXIES="" OUT_PROXY_PROVIDERS=""
     local OUT_NAMES_RULESETS="{}" OUT_NAMES_SUFFIXES="{}" OUT_NAMES_GEOSITE="{}"
     local OUT_INBOUNDS="" OUT_INBOUND_RULES=""
     # Per-build newline-delimited sidecars, not process-global configuration:
@@ -742,11 +764,10 @@ core_generate_yaml() {
     # IP_RULES / RULES split IP and other rules; RULESETS holds provider entries;
     # NAMES holds domain selectors; FAKEIPRULES holds Fake-IP selection rules.
     # Section callbacks consume these results before the next bundle is built.
-    # GLOBAL_FAKE_IP_EXCLUDE_* are input filters shared with those callbacks.
+    # GLOBAL_FAKE_IP_EXCLUDE_DOMAINS is shared with those callbacks.
     # shellcheck disable=SC2034
     local OUT_TEMPLATE="" OUT_BUNDLE_IP_RULES="" OUT_BUNDLE_RULES="" OUT_BUNDLE_RULESETS="" \
         OUT_BUNDLE_NAMES="" OUT_BUNDLE_FAKEIPRULES="" \
-        GLOBAL_FAKE_IP_EXCLUDE_GEOSITES="" \
         GLOBAL_FAKE_IP_EXCLUDE_DOMAINS=""
     local ipv6_enabled nft_quic_mode
     local use_dashboard dashboard_repo dashboard_url
@@ -758,12 +779,14 @@ core_generate_yaml() {
     local dns_listen_port dns_cache_max_size use_system_hosts respect_rules
     local fake_ip_range fake_ip_range6 fake_ip_ttl
     local sniffer_enable sniffer_parse_pure_ip sniffer_override_destination
-    local fake_ip_exclude_domains fake_ip_exclude_geosites
+    local fake_ip_exclude_domains
     local geodata_mode geodata_autoupdate geodata_autoupdate_interval geosite_url geoip_url
     local default_nameserver direct_nameserver proxy_server_nameserver nameserver
     local hosts nameserver_policy
     local sniffer_force_domain sniffer_exclude_domain sniffer_skip_src_address sniffer_skip_dst_address
     local block_enabled block_enabled_list block_proxy block_update_interval block_size_limit
+    local direct_enabled direct_enabled_list direct_proxy direct_update_interval direct_size_limit
+    local direct_geosite_list direct_domain_routes direct_destip_routes direct_geoip_list
     local block_geosite_list block_domain_routes block_destip_routes block_geoip_list
     local effective_interface_name
     local output_yaml_tmp_path active_static_ips_tmp_path active_source_ips_tmp_path active_ipcidr_rulesets_tmp_path
@@ -773,10 +796,11 @@ core_generate_yaml() {
 
     local nameserver_policy_custom hosts_content
     local rules_proxies rules_proxygroups rules_block rules_core
+    local rules_direct rulesets_direct fake_ip_rules_direct
     local proxies proxy_groups rule_providers proxy_providers
     local names_rulesets_block_policy names_suffixes_block_policy
     local fake_ip_rules_proxy_groups fake_ip_rules_proxies
-    local custom_real_ip_rules custom_real_ip_geosites
+    local custom_real_ip_rules
     local rulesets_block rulesets_proxygroup rulesets_proxies
 
     mkdir -p "$CORE_WORKDIR_PATH"
@@ -825,7 +849,6 @@ core_generate_yaml() {
     config_get sniffer_parse_pure_ip proxy sniffer_parse_pure_ip
     config_get sniffer_override_destination proxy sniffer_override_destination
     config_get fake_ip_exclude_domains proxy fake_ip_exclude_domains
-    config_get fake_ip_exclude_geosites proxy fake_ip_exclude_geosites
     config_get geodata_mode proxy geodata_mode
     config_get geodata_autoupdate proxy geodata_autoupdate
     config_get geodata_autoupdate_interval proxy geodata_autoupdate_interval
@@ -862,6 +885,16 @@ core_generate_yaml() {
     config_get block_domain_routes block_rules additional_domain_blockroute
     config_get block_destip_routes block_rules additional_destip_blockroute
     config_get block_geoip_list block_rules enabled_geoip_blocklist
+
+    config_get direct_enabled direct_rules enabled 0
+    config_get direct_enabled_list direct_rules enabled_list
+    config_get direct_proxy direct_rules proxy "$DEFAULT_PROXY"
+    config_get direct_update_interval direct_rules list_update_interval "$DEFAULT_RULESET_INTERVAL"
+    config_get direct_size_limit direct_rules size_limit 0
+    config_get direct_geosite_list direct_rules enabled_geosite_list
+    config_get direct_domain_routes direct_rules additional_domain_direct
+    config_get direct_destip_routes direct_rules additional_destip_direct
+    config_get direct_geoip_list direct_rules enabled_geoip_list
     effective_interface_name="$interface_name"
 
     global_ua=$(resolve_user_agent "$global_ua")
@@ -918,12 +951,8 @@ core_generate_yaml() {
     fi
     _RULESETS_CONTENT=$(printf '%s\n%s' "$(cat "$RULESETS_FILE")" "$user_rulesets")
 
-    # Cache exclusions in the current build context so section parsers can skip matching fake-ip rules.
-    # Note: Values are wrapped in spaces (" $list ") to allow exact word matching
-    # without regex. Using case *" $entry "* avoids partial match bugs
-    # (e.g. matching "youtube" inside "youtube_ads").
+    # Pad the domain exclusions for exact word matching in section builders.
     # shellcheck disable=SC2034
-    GLOBAL_FAKE_IP_EXCLUDE_GEOSITES=" $fake_ip_exclude_geosites "
     GLOBAL_FAKE_IP_EXCLUDE_DOMAINS=" $fake_ip_exclude_domains "
 
     # BLOCK section
@@ -948,11 +977,24 @@ core_generate_yaml() {
     names_suffixes_block_policy="$OUT_NAMES_SUFFIXES"
     names_geosite_block_policy="$OUT_NAMES_GEOSITE"
 
+    # DIRECT section uses the routing catalog restored after building block rules.
+    handle_direct_rule_section \
+        "$direct_enabled" \
+        "$direct_enabled_list" \
+        "$direct_proxy" \
+        "$direct_update_interval" \
+        "$direct_size_limit" \
+        "$direct_geosite_list" \
+        "$direct_domain_routes" \
+        "$direct_destip_routes" \
+        "$direct_geoip_list"
+    rules_direct="$OUT_RULES"
+    rulesets_direct="$OUT_RULESETS"
+    fake_ip_rules_direct="$OUT_FAKE_IP_RULES"
+
     # PROXY GROUP section
-    OUT_RULES=""
-    OUT_RULESETS=""
-    OUT_PROXY_GROUPS=""
-    OUT_FAKE_IP_RULES=""
+    # The singleton handlers return complete JSON. The callbacks append fragments.
+    OUT_RULES="" OUT_RULESETS="" OUT_FAKE_IP_RULES=""
     config_foreach \
         config_proxy_group_read \
         proxy_group \
@@ -967,10 +1009,7 @@ core_generate_yaml() {
     fake_ip_rules_proxy_groups="$OUT_FAKE_IP_RULES"
 
     # PROXY section
-    OUT_RULES=""
-    OUT_RULESETS=""
-    OUT_PROXIES=""
-    OUT_FAKE_IP_RULES=""
+    OUT_RULES="" OUT_RULESETS="" OUT_FAKE_IP_RULES=""
     config_foreach \
         config_proxy_read \
         proxies \
@@ -992,11 +1031,9 @@ core_generate_yaml() {
 
     custom_real_ip_rules=$(build_fake_ip_rule_array "$fake_ip_exclude_domains" "DOMAIN-SUFFIX" "real-ip")
 
-    custom_real_ip_geosites=$(build_fake_ip_rule_array "$fake_ip_exclude_geosites" "GEOSITE" "real-ip")
-
     fake_ip_filter_data=$(yaml_fake_ip_filter_build \
         "$custom_real_ip_rules" \
-        "$custom_real_ip_geosites" \
+        "$fake_ip_rules_direct" \
         "$fake_ip_rules_proxy_groups" \
         "$fake_ip_rules_proxies") || return 1
 
@@ -1011,6 +1048,7 @@ core_generate_yaml() {
     ) || return 1
 
     rule_providers=$(yaml_rule_providers_merge \
+        "$rulesets_direct" \
         "$rulesets_block" \
         "$rulesets_proxygroup" \
         "$rulesets_proxies") || return 1
@@ -1019,6 +1057,7 @@ core_generate_yaml() {
         "$rules_core" \
         "$inbound_rules" \
         "$rules_block" \
+        "$rules_direct" \
         "$rules_proxygroups" \
         "$rules_proxies") || return 1
 
@@ -1250,7 +1289,7 @@ core_prepare_workdir() {
 }
 
 core_update() {
-    local channel custom_url repository source_type
+    local action="${1:-update}" channel custom_url repository source_type
 
     # Read settings used by this scenario.
     config_get source_type settings mihomo_core_source_type
@@ -1260,7 +1299,7 @@ core_update() {
 
     core_update_run \
         "$source_type" "$custom_url" "$channel" "$repository" \
-        "$CORE_WORKDIR_PATH" "$CORE_PATH" "$NO_DATA_STRING"
+        "$CORE_WORKDIR_PATH" "$CORE_PATH" "$NO_DATA_STRING" "$action"
 }
 
 core_remove() {
@@ -1527,9 +1566,9 @@ stop | down | d)
     ;;
 resources)
     case "$2:$3" in
-    core:update)
+    core:check | core:update)
         [ "$#" -eq 3 ] || {
-            printf 'Usage: justclash.sh resources core update\n' >&2
+            printf 'Usage: justclash.sh resources core %s\n' "$3" >&2
             exit 2
         }
         import \
@@ -1542,7 +1581,7 @@ resources)
             /usr/lib/justclash/runtime/core.sh \
             /usr/lib/justclash/runtime/core_update.sh
         config_init "$PROGNAME" || exit 1
-        core_update
+        core_update "$3"
         ;;
     core:remove)
         [ "$#" -le 4 ] || {
@@ -1568,7 +1607,7 @@ resources)
         service_data_update
         ;;
     *)
-        printf 'Usage: justclash.sh resources {core update|core remove [-y|-Y|--yes]|data update}\n' >&2
+        printf 'Usage: justclash.sh resources {core check|core update|core remove [-y|-Y|--yes]|data update}\n' >&2
         exit 2
         ;;
     esac
@@ -1589,30 +1628,23 @@ schedule)
     cron_update
     ;;
 logs)
-    [ "$#" -ge 2 ] && [ "$#" -le 3 ] || {
-        printf 'Usage: justclash.sh logs {service|system} [N]\n' >&2
-        exit 2
-    }
-
-    case "$3" in
-    '') ;;
-    *[!0-9]*)
-        printf 'Usage: justclash.sh logs {service|system} [N]\n' >&2
-        exit 2
+    case "$#:$2" in
+    2:follow)
+        exec logread -f -e "$PROGNAME"
         ;;
-    esac
-
-    import /usr/lib/justclash/logging.sh
-    case "$2" in
-    service | system)
-        if [ -n "$3" ]; then
-            systemlogs "$PROGNAME" "$3"
-        else
-            systemlogs "$PROGNAME"
-        fi
+    2:service | 2:system | 3:service | 3:system)
+        case "$3" in
+        *[!0-9]*)
+            printf 'Usage: justclash.sh logs {service|system} [N]\n' >&2
+            exit 2
+            ;;
+        esac
+        import /usr/lib/justclash/logging.sh
+        systemlogs "$PROGNAME" "${3:-}"
         ;;
     *)
-        printf 'Usage: justclash.sh logs {service|system} [N]\n' >&2
+        printf '%s\n' 'Usage: justclash.sh logs {service|system} [N]' \
+            '       justclash.sh logs follow' >&2
         exit 2
         ;;
     esac
@@ -1733,7 +1765,7 @@ check)
         echo ""
         ;;
     *)
-        printf 'Usage: justclash.sh check [full --unsafe|nft [--unsafe]|routes|ping TARGET [COUNT]|dns-proxy DOMAIN|dns-external DOMAIN RESOLVER|hwid]\n' >&2
+        printf 'Usage: justclash.sh check [full --unsafe|nft [--unsafe]|routes|dns-proxy DOMAIN|dns-external DOMAIN RESOLVER|hwid]\n' >&2
         exit 2
         ;;
     esac
@@ -1772,6 +1804,20 @@ cert)
     ;;
 config)
     case "$2" in
+    validate)
+        [ "$#" -eq 2 ] || {
+            printf 'Usage: justclash.sh config validate\n' >&2
+            exit 2
+        }
+        import \
+            /lib/functions.sh \
+            /lib/config/uci.sh \
+            /usr/lib/justclash/logging.sh \
+            /usr/lib/justclash/helpers.sh \
+            /usr/lib/justclash/config.sh
+        config_init "$PROGNAME" --quiet || exit 1
+        printf '%s\n' 'Configuration is valid.'
+        ;;
     show)
         case "$3" in
         mihomo)
@@ -1815,7 +1861,7 @@ config)
             config_reset "$DEFAULT_CONFIG_PATH" "$CONFIG_PATH" "$CONFIG_BAK_PATH"
         ;;
     *)
-        printf 'Usage: justclash.sh config {show|reset}\n' >&2
+        printf 'Usage: justclash.sh config {validate|show|reset}\n' >&2
         exit 2
         ;;
     esac
