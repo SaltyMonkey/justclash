@@ -29,6 +29,26 @@ emit_versions() {
         '{code: 0, package_version: $package_version, core_version: $core_version}'
 }
 
+run_core_check() {
+    local check_output
+    check_output=$(/usr/bin/justclash.sh resources core check 2>/dev/null) || {
+        emit_result "$?" "Failed to check Mihomo core versions."
+        return
+    }
+
+    # Match the CLI's version labels and skip its progress messages.
+    printf '%s\n' "$check_output" | jq -cRse '
+        def version($prefix):
+            map(select(startswith($prefix)) | ltrimstr($prefix))
+            | select(length == 1 and .[0] != "") | .[0];
+        split("\n") | {
+            code: 0,
+            installed_version: version("Installed Mihomo version: "),
+            available_version: version("Available Mihomo version: ")
+        }
+    ' 2>/dev/null || emit_result 1 "Invalid Mihomo core version response."
+}
+
 # Require one JSON object; missing/null fields stay empty, not the string "null".
 request_field() {
     printf '%s' "$request" | jq -rs --arg field "$1" '
@@ -151,6 +171,7 @@ list)
     printf '%s\n' '{
         "status": {},
         "versions": {},
+        "core_check": {},
         "start": {},
         "stop": {},
         "restart": {},
@@ -171,6 +192,9 @@ call)
         ;;
     versions)
         emit_versions
+        ;;
+    core_check)
+        run_core_check
         ;;
     start)
         run_quiet "Service started." "Failed to start the service." \
