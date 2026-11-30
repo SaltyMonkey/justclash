@@ -94,6 +94,8 @@ validate_main_section() {
         "mihomo_mem_limit:uinteger(10):$DEFAULT_MIHOMO_MEM_LIMIT" \
         "mihomo_gogc:uinteger(10):$DEFAULT_MIHOMO_GOGC" \
         "mihomo_gomaxprocs:uinteger(10):$DEFAULT_MIHOMO_GOMAXPROCS" \
+        "mihomo_disable_system_ca:$CONFIG_FLAG_TYPE:0" \
+        "mihomo_disable_embed_ca:$CONFIG_FLAG_TYPE:0" \
         "pbr_priority:and(uinteger(10),range(1,32766)):$DEFAULT_PBR_PRIORITY" \
         "tproxy_input_interfaces:list(network):$DEFAULT_INPUT_INTERFACE" \
         'nft_ports_exclude:list(and(port,min(1)))' \
@@ -165,6 +167,20 @@ validate_block_rules_section() {
         "list_update_interval:uinteger(10):$DEFAULT_RULESET_INTERVAL" \
         'size_limit:uinteger(10):10485760' \
         "proxy:and(maxlength(64),regex(\"[-A-Za-z0-9_]+\")):$DEFAULT_PROXY"
+}
+
+validate_direct_rules_section() {
+    [ "$1" = "direct_rules" ] || return 0
+    config_section_validate direct_rules "$1" \
+        "enabled:$CONFIG_FLAG_TYPE:1" \
+        "list_update_interval:uinteger(10):$DEFAULT_RULESET_INTERVAL" \
+        'size_limit:uinteger(10):10485760' \
+        "proxy:and(maxlength(64),regex(\"[-A-Za-z0-9_]+\")):$DEFAULT_PROXY" \
+        'enabled_list:list(string(1))' \
+        'enabled_geosite_list:list(string(1))' \
+        'enabled_geoip_list:list(string(1))' \
+        'additional_domain_direct:list(string(1))' \
+        'additional_destip_direct:list(cidr)'
 }
 
 validate_inbound_section() {
@@ -282,7 +298,7 @@ validate_proxy_group_section() {
         'enabled:bool:1' \
         "name:$name_type" \
         'group_type:or("select","fallback","load-balance","url-test")' \
-        'strategy:or("consistent-hashing","round-robin","sticky-sessions","least-connections")' \
+        'strategy:or("consistent-hashing","round-robin","sticky-sessions","least-connections","time-rotation")' \
         "proxies:list($name_type)" \
         "providers:list($name_type)" \
         "$@" \
@@ -312,6 +328,7 @@ config_validate() {
     validate_main_section settings
     validate_proxy_section proxy
     validate_block_rules_section block_rules
+    config_foreach validate_direct_rules_section direct_rules
 
     config_foreach validate_proxy_provider_section proxy_provider
     config_foreach validate_inbound_section inbound
