@@ -352,54 +352,20 @@ start_core() {
     local mihomo_gomaxprocs="$3"
     local disable_system_ca="$4"
     local disable_embed_ca="$5"
+    local mode max_attempts
     local attempt=0
-    local exit_code=0
-
-    log info "Starting core with up to $DEFAULT_CORE_RESTART_RETRIES retries"
+    local exit_code
 
     if [ "$ENV_JUSTCLASH_RUN_CONTEXT" = "procd" ]; then
-        while [ "$attempt" -lt "$DEFAULT_CORE_RESTART_RETRIES" ]; do
-            (
-                set -o pipefail
-                if [ -n "$mihomo_mem_limit" ] && [ "$mihomo_mem_limit" != "0" ]; then
-                    # shellcheck disable=SC2030
-                    export GOMEMLIMIT="${mihomo_mem_limit}MiB"
-                fi
-                if [ -n "$mihomo_gogc" ] && [ "$mihomo_gogc" != "0" ]; then
-                    # shellcheck disable=SC2030
-                    export GOGC="$mihomo_gogc"
-                fi
-                if [ -n "$mihomo_gomaxprocs" ] && [ "$mihomo_gomaxprocs" != "$DEFAULT_MIHOMO_GOMAXPROCS" ]; then
-                    # shellcheck disable=SC2030
-                    export GOMAXPROCS="$mihomo_gomaxprocs"
-                fi
-                if [ "$disable_system_ca" = "1" ]; then
-                    export DISABLE_SYSTEM_CA=1
-                fi
-                if [ "$disable_embed_ca" = "1" ]; then
-                    export DISABLE_EMBED_CA=1
-                fi
-                "$CORE_PATH" -d "$CORE_WORKDIR_PATH" 2>&1 | log_piped
-            )
-            exit_code=$?
-            if [ "$exit_code" -eq 0 ] || [ "$exit_code" -eq 130 ] || [ "$exit_code" -eq 143 ] || [ "$exit_code" -eq 137 ]; then
-                log info "Procd mode: Mihomo stopped gracefully"
-                break
-            fi
-
-            log warn "Procd mode: Mihomo exited with code $exit_code"
-            attempt=$((attempt + 1))
-            log error "Procd mode: Mihomo crashed, attempt $attempt of $DEFAULT_CORE_RESTART_RETRIES"
-
-            if [ "$attempt" -ge "$DEFAULT_CORE_RESTART_RETRIES" ]; then
-                log error "Procd mode: failed to restart Mihomo after $DEFAULT_CORE_RESTART_RETRIES attempts; exiting"
-                return "$exit_code"
-            fi
-
-            sleep 2
-        done
+        mode="Procd"
+        max_attempts="$DEFAULT_CORE_RESTART_RETRIES"
     else
-        # shellcheck disable=SC2031
+        mode="Manual"
+        max_attempts=1
+    fi
+
+    log info "Starting core with an attempt limit of $max_attempts"
+    while [ "$attempt" -lt "$max_attempts" ]; do
         (
             set -o pipefail
             if [ -n "$mihomo_mem_limit" ] && [ "$mihomo_mem_limit" != "0" ]; then
@@ -420,14 +386,28 @@ start_core() {
             "$CORE_PATH" -d "$CORE_WORKDIR_PATH" 2>&1 | log_piped
         )
         exit_code=$?
-        if [ "$exit_code" -eq 0 ] || [ "$exit_code" -eq 130 ] || [ "$exit_code" -eq 143 ] || [ "$exit_code" -eq 137 ]; then
-            log info "Manual mode: Mihomo stopped gracefully"
-        else
-            log warn "Manual mode: Mihomo exited with code $exit_code"
+        case "$exit_code" in
+        0 | 130 | 137 | 143)
+            log info "$mode mode: Mihomo stopped gracefully"
+            return 0
+            ;;
+        esac
+
+        log warn "$mode mode: Mihomo exited with code $exit_code"
+        if [ "$mode" = "Manual" ]; then
             log error "Manual mode: Mihomo crashed; exiting"
             return "$exit_code"
         fi
-    fi
+
+        attempt=$((attempt + 1))
+        log error "Procd mode: Mihomo crashed, attempt $attempt of $max_attempts"
+        if [ "$attempt" -ge "$max_attempts" ]; then
+            log error "Procd mode: failed to restart Mihomo after $max_attempts attempts; exiting"
+            return "$exit_code"
+        fi
+
+        sleep 2
+    done
 
     return 0
 }
