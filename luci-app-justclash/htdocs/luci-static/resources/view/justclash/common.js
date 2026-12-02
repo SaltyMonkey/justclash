@@ -180,7 +180,6 @@ return baseclass.extend({
         "360",
         "iOS",
         "random",
-        "randomized",
         "edge"
     ],
     // JustClash/Mihomo binary update channel (JustClash UI specific)
